@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 sidebar_label: Upgrade from v1.8.x to v1.9.x
 title: "Upgrade from v1.8.x to v1.9.x"
 ---
@@ -31,6 +31,19 @@ You must use a compatible version (v1.9.x) of the Harvester UI Extension to impo
 1. Select a compatible version, and then click **Update**.
 
 1. Allow some time for the extension to be updated and then refresh the screen.
+
+### Failed Live Migrations Block Upgrades by Default
+
+When you upgrade to v1.9.1 or later, Harvester does not shut down a virtual machine if its live migration fails during the pre-drain phase of a node upgrade. The virtual machine keeps running, and the upgrade waits while the migration is retried.
+
+:::caution
+
+The upgrade remains blocked until the live migration succeeds or the virtual machine is stopped. No timeout applies. For more information, see [Unblocking a Waiting Upgrade](./automatic.md#unblocking-a-waiting-upgrade).
+
+:::
+
+To have Harvester shut down these virtual machines instead, set the `shutdownVMOnMigrationFailure` field of the [`upgrade-config`](../advanced/settings.md#upgrade-config) setting to `true` before starting the upgrade. The virtual machines remain stopped after the upgrade, and you must start them manually. For more information, see [Keeping the Automatic Shutdown Behavior](./automatic.md#keeping-the-automatic-shutdown-behavior).
+
 ---
 
 ## Known Issues
@@ -119,7 +132,7 @@ Related issues: [#11143](https://github.com/harvester/harvester/issues/11143) an
 
 Live-migratable virtual machines are automatically migrated during the node upgrade phase. When upgrading from v1.8.x to v1.9.0, automatic live migration can fail for virtual machines configured with a CPU topology where `cores * threads > 1`.
 
-This failure is caused by an underlying libvirt issue affecting incoming migrations to QEMU 10.0.0 and later. QEMU reports the `ht` CPU feature based on the virtual CPU topology, but libvirt versions earlier than 11.10.0 may treat this as an unexpected extra CPU feature during live migration. For example, CPU topologies such as `cores: 1` with `threads: 2`, or `cores: 1` with `threads: 2`, satisfy this condition because `cores * threads = 2`.
+This failure is caused by an underlying libvirt issue affecting incoming migrations to QEMU 10.0.0 and later. QEMU reports the `ht` CPU feature based on the virtual CPU topology, but libvirt versions earlier than 11.10.0 may treat this as an unexpected extra CPU feature during live migration. For example, CPU topologies such as `cores: 1` with `threads: 2`, or `cores: 2` with `threads: 1`, satisfy this condition because `cores * threads = 2`.
 
 ```yaml
 domain:
