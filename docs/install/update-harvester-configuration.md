@@ -136,8 +136,17 @@ You can update the slave interfaces of Harvester's management bonding interface 
     ...
     mgmt-bo          bond      connected               bond-mgmt
     ens6             ethernet  connected               bond-slave-ens6
-    ens7             ethernet  disconnected            --
+    ens7             ethernet  unmanaged               --
     ...
+    ```
+
+1. If the state of the interface is `unmanaged`, let NetworkManager manage it. See [Network interfaces managed by NetworkManager](#network-interfaces-managed-by-networkmanager).
+
+    Example:
+
+    ```
+    $ sed -i '/^match-device=/ s/$/,except:interface-name:ens7/' /etc/NetworkManager/conf.d/00-harvester-unmanaged-nics.conf
+    $ nmcli device set ens7 managed yes
     ```
 
 1. Use the `nmcli` tool to create a connection for the interface and attach it to the management bond.
@@ -147,6 +156,7 @@ You can update the slave interfaces of Harvester's management bonding interface 
     ```
     $ nmcli con add type bond-slave ifname ens7 master mgmt-bo
     Connection 'bond-slave-ens7' (5a379328-178a-4167-b065-b5426facd659) successfully added.
+    ```
 
 1. You should now be able to see the device is connected:
 
@@ -159,3 +169,50 @@ You can update the slave interfaces of Harvester's management bonding interface 
     ens6             ethernet  connected               bond-slave-ens6
     ens7             ethernet  connected               bond-slave-ens7
     ```
+
+## Network interfaces managed by NetworkManager
+
+NetworkManager manages only the interfaces of the management network, which you select during installation. All other Ethernet interfaces are `unmanaged`, so that cluster networks and Kube-OVN provider networks can use them without changes from NetworkManager.
+
+The file `/etc/NetworkManager/conf.d/00-harvester-unmanaged-nics.conf` sets this up. The Harvester installer creates the file. If a node does not have the file when you upgrade it, the upgrade creates the file. In this case, NetworkManager continues to manage the slaves of `mgmt-bo` and all interfaces that have a connection profile. If the upgrade cannot tell which interfaces the connection profiles use, for example because a profile does not name its interface, the upgrade does not create the file.
+
+Example:
+
+```
+[device-harvester-unmanaged-nics]
+match-device=type:ethernet,except:interface-name:ens6
+managed=0
+```
+
+NetworkManager applies this file to an interface when the interface appears at boot. Reloading or restarting NetworkManager does not apply changes to the file.
+
+### Let NetworkManager manage an interface
+
+Do these steps before you add a connection profile for an interface, for example a bond slave. NetworkManager does not activate a connection profile on an unmanaged interface.
+
+1. Add `,except:interface-name:<interface>` to the end of the `match-device` line. This change applies at the next boot.
+
+    Example:
+
+    ```
+    $ sed -i '/^match-device=/ s/$/,except:interface-name:ens7/' /etc/NetworkManager/conf.d/00-harvester-unmanaged-nics.conf
+    ```
+
+1. Let NetworkManager manage the interface now, without a reboot.
+
+    Example:
+
+    ```
+    $ nmcli device set ens7 managed yes
+    ```
+
+### Let NetworkManager manage all interfaces
+
+Replace the content of the file with a comment, and then reboot the node.
+
+```
+$ echo '# disabled' > /etc/NetworkManager/conf.d/00-harvester-unmanaged-nics.conf
+$ reboot
+```
+
+Do not delete the file. If the file does not exist, the next upgrade creates it again.
