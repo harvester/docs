@@ -26,7 +26,7 @@ VM backups are created from the **Virtual Machines** page. The VM backup volumes
 
 A backup target must be set up. For more information, see [Configure Backup Target](#configure-backup-target). If the backup target has not been set, you’ll be prompted with a message to do so.
 
-Longhorn V1 backups, displayed as **Native** on the Harvester UI, support only volumes that use the Longhorn V1 Data Engine. To back up volumes in third-party storage that meets the [requirements](#requirements), use [third-party backup and restore](#restic-and-kopia-backups).
+Longhorn V1 backups, displayed as **Native** in the Harvester UI, support only volumes that use the Longhorn V1 Data Engine. To back up volumes in third-party storage that meets the [requirements](#requirements), use [third-party backup and restore](#restic-and-kopia-backups).
 
 :::
 
@@ -54,7 +54,7 @@ The following table outlines the parameters that are common to all backup target
 | Certificate        | string  | Self-signed SSL certificate of the S3 server                                                                                           |
 | VirtualHostedStyle | boolean | Option to use virtual-hosted–style URLs, wherein the bucket name is part of the domain name in the URL (`bucket.example.com`)          |
 | ThirdPartyBackupEnabled | boolean | Option to enable [third-party backups](#restic-and-kopia-backups) (v1.10.0 and later) |
-| ThirdPartyRepositoryPassword | string | Password that Restic and Kopia use to encrypt backups. Required when Restic and Kopia backups are enabled. |
+| ThirdPartyRepositoryPassword | string | Password that Restic and Kopia use to encrypt backups. Required when Restic and Kopia backups are enabled |
 | KopiaGCEnabled | boolean | Option to run scheduled Kopia maintenance, which removes unused data from the Kopia repository |
 
 ![backuptarget-s3.png](/img/backuptarget-s3.png)
@@ -106,7 +106,7 @@ The restored virtual machine retains the machine ID of the original virtual mach
 
 :::note
 
-Harvester does not support Longhorn V1 backups (displayed as **Native** on the Harvester UI) for virtual machines with Longhorn V2 volumes and rejects requests to create them. This is a Harvester design decision rather than a Longhorn limitation. Starting with v1.10.0, these virtual machines can use the [third-party backup and restore](#restic-and-kopia-backups) feature. The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10, so third-party backup and restore for Longhorn V2 volumes are not officially supported in this release.
+Harvester does not support Longhorn V1 backups (displayed as **Native** in the Harvester UI) for virtual machines with Longhorn V2 volumes and rejects requests to create them. This is a Harvester design decision rather than a Longhorn limitation. Starting with v1.10.0, these virtual machines can use the [third-party backup and restore](#restic-and-kopia-backups) feature. The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10, so third-party backup and restore for Longhorn V2 volumes is not officially supported in this release.
 
 :::
 
@@ -208,7 +208,7 @@ Users can now restore a new VM on another cluster by leveraging the VM metadata 
 
 _Available as of v1.10.0_
 
-Harvester provides third-party backup and restore for virtual machines with volumes provisioned by compatible CSI drivers, including the [**harvester-csi-driver-lvm**](../advanced/addons/lvm-local-storage.md) add-on. Restic and Kopia are the available backup engines.
+Harvester supports third-party backup and restore for virtual machines that use volumes provisioned by compatible CSI drivers, including the [**harvester-csi-driver-lvm**](../advanced/addons/lvm-local-storage.md) add-on. Restic and Kopia are the available backup engines.
 
 When you create a third-party backup, Harvester takes a CSI volume snapshot of each volume and runs a job to copy its data to the S3 backup target. Backups are encrypted using a repository password that you specify.
 
@@ -223,7 +223,7 @@ Third-party backup and restore has the following requirements:
 
 :::caution
 
-The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10 and is not generally available (GA). Third-party backup and restore of virtual machines with Longhorn V2 volumes are not officially supported in this release.
+The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10 and is not generally available (GA). Third-party backup and restore of virtual machines with Longhorn V2 volumes is not officially supported in this release.
 
 :::
 
@@ -317,7 +317,7 @@ Use the same restore workflow as for a Longhorn V1 backup. Harvester automatical
 
 Deleting a Restic backup removes its data from the repository. Deleting a Kopia backup leaves its data in the repository until maintenance removes it.
 
-To reclaim unused Kopia data automatically, select **Enable Kopia Garbage Collection** on the **backup-target** setting. This option is available only while third-party backups are enabled. Harvester runs quick maintenance every hour and full maintenance once a day. These schedules cannot be changed.
+To reclaim unused Kopia data automatically, select **Enable Kopia Garbage Collection** in the **backup-target** setting. This option is available only while third-party backups are enabled. Harvester runs quick maintenance every hour and full maintenance once a day. These schedules cannot be changed.
 
 Unused Kopia data is deleted only after a safety period, so storage space in the bucket is reclaimed gradually.
 

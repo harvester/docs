@@ -112,7 +112,7 @@ For more information, see the [Longhorn documentation](https://longhorn.io/docs/
 Starting with v1.10.0, S3 backup targets support the following fields for [third-party backup and restore](../vm/backup-restore.md#restic-and-kopia-backups):
 
 - `thirdPartyBackupEnabled`: Enables Restic and Kopia backups. The default value is `false`.
-- `thirdPartyRepositoryPassword`: Password that Restic and Kopia use to encrypt backups. This field is required when `thirdPartyBackupEnabled` is `true`. Harvester stores the password and removes it from the setting value. For more information, see [Repository Password](../vm/backup-restore.md#repository-password).
+- `thirdPartyRepositoryPassword`: The password that Restic and Kopia use to encrypt backups. This field is required when `thirdPartyBackupEnabled` is `true`. Harvester stores the password and removes it from the setting value. For more information, see [Repository Password](../vm/backup-restore.md#repository-password).
 - `kopiaGCEnabled`: Enables scheduled Kopia maintenance, which removes unused data from the Kopia repository. The default value is `false`.
 
 ### `cluster-pod-security-standard`
@@ -1040,7 +1040,7 @@ The value can be set through environment variables and is used to help identify 
 
 **Definition**: Resource and concurrency configuration for the [third-party backup and restore](../vm/backup-restore.md#restic-and-kopia-backups) jobs.
 
-Harvester applies this configuration to the Restic and Kopia backup and restore jobs. The resource fields also apply to the Kopia maintenance jobs. The value contains a `restic` object and a `kopia` object. Omitted fields use the default values, and an empty value resets the configuration to the default values.
+Harvester applies this configuration to the Restic and Kopia backup and restore jobs. The resource fields also apply to the Kopia maintenance jobs. The value contains a `restic` object and a `kopia` object. Omitted fields use their default values, and an empty value resets the configuration to the defaults.
 
 :::note
 
@@ -1056,11 +1056,11 @@ The following fields are available in both the `restic` and `kopia` objects, exc
 
 | Field | Default Value | Description |
 | --- | --- | --- |
-| `memoryRequest` | `1Gi` | Memory request of each job. |
-| `memoryLimit` | `4Gi` | Memory limit of each job. The value must be equal to or greater than `memoryRequest`. |
-| `ephemeralRequest` | `512Mi` | Ephemeral storage request of each job. |
-| `ephemeralLimit` | `3Gi` | Ephemeral storage limit of each job. The value must be equal to or greater than `ephemeralRequest`. |
-| `cacheSize` | `2Gi` | Size of the local cache of each job. The value must be less than `ephemeralLimit`. For Kopia, the minimum value is `8Mi`. |
+| `memoryRequest` | `1Gi` | Memory request for each job. |
+| `memoryLimit` | `4Gi` | Memory limit for each job. The value must be equal to or greater than `memoryRequest`. |
+| `ephemeralRequest` | `512Mi` | Ephemeral storage request for each job. |
+| `ephemeralLimit` | `3Gi` | Ephemeral storage limit for each job. The value must be equal to or greater than `ephemeralRequest`. |
+| `cacheSize` | `2Gi` | Size of the local cache for each job. The value must be less than `ephemeralLimit`. For Kopia, the minimum value is `8Mi`. |
 | `maxConcurrentJobs` | `5` | Maximum number of jobs for the engine that can run simultaneously in the cluster. Additional jobs wait until a running job completes. Set this field to `0` to remove the limit. |
 | `noCache` | `false` | Restic only. Disables the local cache. |
 
