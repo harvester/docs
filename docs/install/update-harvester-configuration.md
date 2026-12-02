@@ -172,9 +172,9 @@ You can update the slave interfaces of Harvester's management bonding interface 
 
 ## Network interfaces managed by NetworkManager
 
-NetworkManager manages only the interfaces of the management network, which you select during installation. All other Ethernet interfaces are `unmanaged`, so that cluster networks and Kube-OVN provider networks can use them without changes from NetworkManager.
+NetworkManager manages only the interfaces of the management network, which you select during installation. All other Ethernet interfaces are `unmanaged` so that cluster networks and Kube-OVN provider networks can use them without interference from NetworkManager.
 
-The file `/etc/NetworkManager/conf.d/00-harvester-unmanaged-nics.conf` sets this up. The Harvester installer creates the file. If a node does not have the file when you upgrade it, the upgrade creates the file. In this case, NetworkManager continues to manage the slaves of `mgmt-bo` and all interfaces that have a connection profile. If the upgrade cannot tell which interfaces the connection profiles use, for example because a profile does not name its interface, the upgrade does not create the file.
+The file `/etc/NetworkManager/conf.d/00-harvester-unmanaged-nics.conf` sets this up. The Harvester installer creates the file. If a node does not have the file when you upgrade it, the upgrade creates the file and configures it so NetworkManager continues to manage the slaves of `mgmt-bo` and all interfaces that have a connection profile. If the upgrade cannot tell which interfaces the connection profiles use, for example because a profile does not name its interface, the upgrade does not create the file.
 
 Example:
 
@@ -190,7 +190,7 @@ NetworkManager applies this file to an interface when the interface appears at b
 
 Do these steps before you add a connection profile for an interface, for example a bond slave. NetworkManager does not activate a connection profile on an unmanaged interface.
 
-1. Add `,except:interface-name:<interface>` to the end of the `match-device` line. This change applies at the next boot.
+1. Add `,except:interface-name:<interface>` to the end of the `match-device` line (replacing `<interface>` with your target interface name, such as `ens7`). This change applies at the next boot.
 
     Example:
 
