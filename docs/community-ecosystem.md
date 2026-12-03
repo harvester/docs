@@ -1,9 +1,9 @@
 ---
 id: community-ecosystem
-sidebar_position: 19
+sidebar_position: 18
 sidebar_label: Community Ecosystem
 title: "Community Ecosystem"
-description: An index of Harvester projects, community tools, and learning resources that extend Harvester.
+description: An index of Harvester projects and community tools that extend Harvester.
 keywords:
   - Harvester
   - harvester
@@ -17,7 +17,7 @@ keywords:
   <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/community-ecosystem"/>
 </head>
 
-This page is an index of open source projects, tools, and resources that extend Harvester, grouped by category. The Certified Partner Solutions, Partner Storage, Partner Backup and Disaster Recovery, and Partner Virtual Desktop Infrastructure sections are listed on the [Enterprise Ecosystem](./enterprise-ecosystem.md) page.
+This page is an index of open source projects and tools that extend Harvester, grouped by category. For partner products that are certified for SUSE Virtualization, see the [SUSE Partner Certified Solutions Catalog](https://www.suse.com/pcsc/home#search?productName=&sortOrder.sortOrder=1&partnerName=&platforms=1031&pagination.resultsPerPage=20&pagination.pageIndex=1).
 
 :::caution
 
@@ -38,6 +38,11 @@ The following projects are maintained by the Harvester team and released separat
 | [MCP Server](https://github.com/harvester/harvester-mcp-server) | Access to Harvester resources for the Rancher AI agent. |
 | [Storage Validator](https://github.com/harvester/storage-validator) | Validate a storage backend before you use it with Harvester. |
 | [Harvester Perf](https://github.com/harvester/harvester-perf) | Performance testing and benchmarking tools. |
+| [VM Import Controller](https://github.com/harvester/vm-import-controller) | Import virtual machines from VMware vSphere and OpenStack. See [VM Import](./advanced/addons/vmimport.md). |
+| [iPXE Examples](https://github.com/harvester/ipxe-examples) | PXE and Vagrant installation examples. |
+| [Seeder](https://github.com/harvester/seeder) | Install Harvester on bare-metal servers with Tinkerbell. |
+| [Upgrade Helpers](https://github.com/harvester/upgrade-helpers) | Files for manual upgrades. |
+| [Terraformer](https://github.com/harvester/terraformer) | Generate Terraform files from existing resources. |
 
 ## Backup and Disaster Recovery
 
@@ -56,7 +61,6 @@ The following projects migrate virtual machines from other platforms to Harveste
 
 | Project | Description | Maintainer |
 | --- | --- | --- |
-| [VM Import Controller](https://github.com/harvester/vm-import-controller) | Import virtual machines from VMware vSphere and OpenStack. See [VM Import](./advanced/addons/vmimport.md). | Harvester project |
 | [Forklift](https://github.com/kubev2v/forklift) | Upstream of the SUSE VM Migration Toolkit. | Forklift project |
 | [VM Import UI](https://github.com/doccaz/vm-import-ui) | User interface for the VM Import Controller. | doccaz |
 | [harvester-windows-cloudbase](https://github.com/abonillabeeche/harvester-windows-cloudbase) | Windows worker image for Coriolis migrations (`coriolis` flavor). | abonillabeeche |
@@ -84,10 +88,7 @@ The following projects help you prepare and automate installations.
 | --- | --- | --- |
 | [Harvester Configurator](https://doccaz.github.io/harvester-configurator) | Generate [Harvester configuration](./install/harvester-configuration.md) files. | doccaz |
 | [Harvester Cloud-Init Editor](https://doccaz.github.io/harvester-cloud-init) | Edit cloud-init configuration for Harvester nodes. | doccaz |
-| [iPXE Examples](https://github.com/harvester/ipxe-examples) | PXE and Vagrant installation examples. | Harvester project |
-| [Seeder](https://github.com/harvester/seeder) | Install Harvester on bare-metal servers with Tinkerbell. | Harvester project |
 | [Harvester Cloud](https://github.com/rancher/harvester-cloud) | Deploy Harvester on public clouds for testing. | Rancher project |
-| [Upgrade Helpers](https://github.com/harvester/upgrade-helpers) | Files for manual upgrades. | Harvester project |
 | [Lab in a Box](https://github.com/SUSE-Technical-Marketing/lab-in-a-box) | Build lab environments from a single file. | SUSE Technical Marketing |
 | [Harvester Ansible PoC Setup](https://github.com/open-is-all/SUSE-Virtualization-Harvester-Ansible-Playbook-PoC-Setup) | Ansible playbook for a three-node proof of concept. | open-is-all |
 
@@ -110,7 +111,6 @@ The following projects complement the [Harvester Terraform Provider](./terraform
 | --- | --- | --- |
 | [Terraform VM Module](https://github.com/beholdenkey/terraform-harvester-vm) | Terraform module for virtual machines. | beholdenkey |
 | [Harvester Terraform Examples](https://github.com/SUSE-Technical-Marketing/harvester-terraform) | Example Terraform configurations. | SUSE Technical Marketing |
-| [Terraformer](https://github.com/harvester/terraformer) | Generate Terraform files from existing resources. | Harvester project |
 | [python-rancher-harvester](https://github.com/bvankampen/python-rancher-harvester) | Python modules for virtual machine and RKE2 provisioning. | bvankampen |
 
 ## Monitoring and Alerting
@@ -140,26 +140,6 @@ The following open source projects provide storage for Harvester.
 | [Rook](https://github.com/rook/rook) | Ceph storage orchestrator. Rook RBD is validated with Harvester. | Rook project |
 | [Piraeus Operator](https://github.com/piraeusdatastore/piraeus-operator) | LINSTOR replicated block storage. | Piraeus project |
 | [NFS Server BCI](https://github.com/doccaz/nfs-server-bci) | Containerized NFS server based on SUSE BCI. | doccaz |
-
-## Sizing and Planning
-
-The following tool helps you size clusters.
-
-| Project | Description | Maintainer |
-| --- | --- | --- |
-| [SUSE AI Sizing Tool](https://doccaz.github.io/suse-ai-sizing-tool/) | Capacity planning, including the virtualization layer. | doccaz |
-
-## Blogs and Learning
-
-The following resources include tutorials and demos.
-
-| Resource | Description | Maintainer |
-| --- | --- | --- |
-| [Harvester Knowledge Base](https://harvesterhci.io/kb/) | How-to articles. | Harvester project |
-| [Harvester YouTube Channel](https://www.youtube.com/@HarvesterHCI) | Demos and release videos. | Harvester project |
-| [5glinux Blog](https://blog.5glinux.com) | Disaster recovery, storage, migration, and Windows guests. | abonillabeeche |
-| [LAFABRIQUE.AI Blog](https://lafabrique.ai/blog/) | Kube-OVN networking. | coulof |
-| [Installing Rancher onto Harvester](https://github.com/bcdurden/harvester-rancher-install-blog) | Three ways to install Rancher on Harvester. | bcdurden |
 
 ## Community Channels
 
