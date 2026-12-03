@@ -40,7 +40,7 @@ Adjusting the overcommit ratio changes the threshold for virtual machine admissi
 
 Configuring more than approximately 1 TiB of guest memory requires setting `cpu.model: host-passthrough`. The default virtual CPU model uses a restricted physical address width. At large memory allocations, KubeVirt's memory-hotplug headroom can exceed this address width, preventing the virtual machine from starting. Setting `cpu.model: host-passthrough` exposes the host CPU's full physical address width to bypass this limitation.
 
-The following limits were validated on Harvester v1.9 (KubeVirt v1.8.4):
+The following limits were measured on Harvester v1.9 (KubeVirt v1.8.4). They have not been revalidated on later Harvester versions, which include newer KubeVirt releases, so the limits in your environment may differ:
 
 | Resource | Architecture | Tested Limit |
 | :--- | :--- | :--- |
