@@ -135,14 +135,14 @@ The clone mode applies to volumes created in the StorageClass. To create linked-
     migratable: "true"
   ```
 
-1. Create an image that uses the new StorageClass. You can use either of the following methods:
+2. Create an image that uses the new StorageClass. You can use either of the following methods:
 
   - On the **Images** screen, create an image from a URL or a file, and then select the new StorageClass on the **Storage** tab. For more information, see [Upload Images](../image/upload-image.md).
   - Export an existing volume or image volume that uses the Longhorn V2 Data Engine to an image that uses the new StorageClass. For more information, see [Export a Volume to Image](../volume/export-volume.md). Longhorn creates the exported image as a linked clone of the source volume, so the export completes without copying data.
 
-1. Create virtual machines from the image, and select the same StorageClass for the root volume.
+3. Create virtual machines from the image, and select the same StorageClass for the root volume.
 
-  Longhorn creates each root volume as a linked clone of the golden image PVC.
+Longhorn creates each root volume as a linked clone of the golden image PVC.
 
 ### Deleting Images Used by Linked Clones
 
