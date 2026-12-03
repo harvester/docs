@@ -22,7 +22,7 @@ Harvester lets you set a CPU model for each virtual machine. This is important f
 
 ## Select a CPU Model
 
-When creating or editing a VM, find the **CPU Model** field under the **Advanced Options** section.
+When creating or editing a VM, find the **CPU Model** field on the **Basics** tab, next to **OS Type**.
 
 ![select-cpu-model](/img/v1.8/select-cpu-model/01.png)
 
