@@ -111,7 +111,7 @@ Clusters that were first installed with Harvester v1.4.x or earlier may still ha
 
 ## Plan the virtual machines
 
-- Run the cluster node VMs on **different Harvester nodes**. Use node scheduling or VM anti-affinity rules.
+- Run each cluster node VM on a **different Harvester node**. Harvester enforces this automatically: KubeVirt adds a required pod anti-affinity rule, keyed on the PVC, to every VM that uses a LUN disk with persistent reservations. A guest cluster therefore needs one Harvester node with free capacity for each cluster node. If no other node has room, the VM stays in the `ErrorUnschedulable` state, and the events of its `virt-launcher` pod report `didn't match pod anti-affinity rules`.
 - Use the **VirtIO** bus for the boot disk. LUN disks use the SCSI bus, and Windows doesn't accept cluster disks on the same bus as the boot disk.
 
 ## Create the shared volumes
@@ -219,3 +219,7 @@ If the names are the same, generate a new name on each node, one node at a time:
 1. If a volume was attached under the old name, remove its stale devices before you attach it again (`sudo multipath -f <map>`, then `echo 1 | sudo tee /sys/block/<sdX>/device/delete` for each path). Otherwise the CSI driver may fail to attach the volume, for example with `LUN serial check failed`.
 
 The new name is kept across reboots and upgrades. Longhorn volumes aren't affected.
+
+### `pr-helper` logs udev errors
+
+The `pr-helper` container logs `sdX: failed to get udev uid: No data available` for every path on each reservation request, because the container has no udev database. Reservations work anyway, so you can ignore these messages when you look for the cause of a reservation failure.
