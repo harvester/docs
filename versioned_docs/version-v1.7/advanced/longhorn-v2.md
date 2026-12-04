@@ -37,6 +37,8 @@ The Longhorn V2 Data Engine currently does not support the following operations:
 
 :::
 
+- Harvester does not support VM backups if any volume uses Longhorn V2. VM backups remain supported for virtual machines that use only Longhorn V1 volumes. For more information, see [VM Backup & Restore](../vm/backup-restore.md#vm-backup--restore).
+
 - SSDs and other non-NVMe disks are managed using the SPDK AIO bdev driver, which does not support the unmap operation. If you are using non-NVMe disks, avoid trimming the filesystem because this results in I/O errors and paused virtual machines. For example, when creating an ext4 filesystem on a Linux virtual machine, use `mkfs.ext4 -E nodiscard /dev/vdb` (assuming `/dev/vdb` is your device path). On Windows virtual machines, you can disable trimming for NTFS by running the command `fsutil behavior set disabledeletenotify NTFS 1`.
 
 ## Using the Longhorn V2 Data Engine

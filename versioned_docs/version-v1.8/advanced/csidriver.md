@@ -23,7 +23,7 @@ These validated CSI drivers have the following capabilities:
 
 | Storage Solution | VM Image | VM Rook Disk | VM Data Disk | Volume Export To VM Image | VM Template Generator | VM Live Migration | VM Snapshot | VM Backup | Volume for Guest Cluster |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Longhorn v2 Data Engine | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; |
+| Longhorn v2 Data Engine | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10004; |
 | LVM | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10004; | &#10006; | &#10004; |
 | NFS | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10006; | &#10004; |
 | Rook (RBD) | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10004; |
@@ -70,10 +70,7 @@ Before you can make use of Harvester's **Backup & Snapshot** features, you need 
 
 :::note
 
-Backup currently only works with the following:
-
-- Longhorn V1 Data Engine
-- Longhorn V2 Data Engine (non-root disks only)
+VM backups support only volumes that use the Longhorn V1 Data Engine. Virtual machines with any Longhorn V2 volumes are not supported.
 
 If you are using other storage providers, you can skip the **Backup VolumeSnapshot Class Name** configuration.
 
@@ -180,7 +177,7 @@ Avoid changing the storage profile or CDI directly. Instead, allow the Harvester
 
 ### Limitations
 
-- Backup support is currently limited to Longhorn volumes. Harvester is unable to create backups of volumes in external storage. 
+- Backup support is currently limited to Longhorn V1 Data Engine volumes. Virtual machines with any Longhorn V2 volumes are not supported, including virtual machines that also use volumes from other CSI drivers. Harvester is unable to create backups of volumes in external storage.
 
 - There is a limitation in the CDI which prevents Harvester from converting attached PVCs to virtual machine images. Before exporting a volume in external storage, ensure that the PVC is not attached to workloads. This prevents the resulting image from getting stuck in the *Exporting* state.
 
