@@ -106,7 +106,9 @@ The restored virtual machine retains the machine ID of the original virtual mach
 
 :::note
 
-Harvester does not support Longhorn V1 backups (displayed as **Native** in the Harvester UI) for virtual machines with Longhorn V2 volumes and rejects requests to create them. This is a Harvester design decision rather than a Longhorn limitation. Starting with v1.10.0, these virtual machines can use the [third-party backup and restore](#restic-and-kopia-backups) feature. The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10, so third-party backup and restore for Longhorn V2 volumes is not officially supported in this release.
+Harvester supports only [local VM snapshots](#vm-snapshot--restore) for virtual machines with any Longhorn V2 volume. Requests to create VM backups for these virtual machines are rejected.
+
+Virtual machines using only Longhorn V1 volumes can still use **Native** backups. For compatible third-party CSI storage, use [third-party backup and restore](#restic-and-kopia-backups).
 
 :::
 
@@ -218,14 +220,9 @@ Third-party backup and restore has the following requirements:
 
 - The backup target is an S3 server. NFS backup targets are not supported.
 - All volumes of the virtual machine use the `Block` volume mode.
-- No volume uses the Longhorn V1 Data Engine. If all volumes use Longhorn V1, use Longhorn V1 backups. Virtual machines with both Longhorn V1 and Longhorn V2 volumes cannot be backed up.
+- No volume uses the Longhorn V1 Data Engine. If all volumes use Longhorn V1, use Longhorn V1 backups.
+- No volume uses the Longhorn V2 Data Engine. Virtual machines with any Longhorn V2 volumes support only [local VM snapshots](#vm-snapshot--restore), including virtual machines that also use volumes from other CSI drivers.
 - Each CSI driver supports volume snapshots and has a volume snapshot class (`volumeSnapshotClassName`) configured in [`csi-driver-config`](../advanced/settings.md#csi-driver-config). For LVM volumes, see [Creating Snapshots for an LVM Volume](../advanced/addons/lvm-local-storage.md#creating-snapshots-for-an-lvm-volume).
-
-:::caution
-
-The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10 and is not generally available (GA). Third-party backup and restore of virtual machines with Longhorn V2 volumes is not officially supported in this release.
-
-:::
 
 ### Enabling on the Backup Target
 
