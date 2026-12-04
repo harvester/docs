@@ -101,6 +101,16 @@ The restored virtual machine retains the machine ID of the original virtual mach
 
 :::
 
+:::caution
+
+Harvester does not support VM backups if any volume uses Longhorn V2. VM backups remain supported for virtual machines that use only Longhorn V1 volumes.
+
+For Longhorn V2 volumes, deleting the latest backup of a virtual machine or enabling the Longhorn setting [Auto Cleanup Snapshot When Delete Backup](https://longhorn.io/docs/1.10.1/references/settings/#auto-cleanup-snapshot-when-delete-backup) blocks all subsequent operations on related volumes. This is a [known Longhorn issue](https://github.com/longhorn/longhorn/issues/9064) that affects operations such as volume snapshots, backups, and live migration.
+
+No viable workaround is currently available. Resolving the blocked state requires deleting the affected volume to restore Longhorn Manager functionality.
+
+:::
+
 ### Restore a new VM using a backup
 
 To restore a new VM from a backup, follow these steps:
