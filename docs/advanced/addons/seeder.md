@@ -104,7 +104,7 @@ Removing a node does not remove the add-on's record of the physical machine. A n
 
 | Object | API group | What it is |
 | - | - | - |
-| `Inventory` | `inventories.metal.harvesterhci.io` | the add-on's record of the machine, named after the node |
-| `Machine` | `machines.bmc.tinkerbell.org` | the BMC object the add-on derives from that record |
+| `Inventory` | `inventories.metal.harvesterhci.io` | The add-on's record of the machine, named after the node. |
+| `Machine` | `machines.bmc.tinkerbell.org` | The BMC object the add-on derives from that record. |
 
-None of them has an owner reference to the node, so Kubernetes does not remove them either. Disabling out-of-band access on the host, while the node is still in the cluster, is the path that does remove them.
+Neither object has an owner reference to the node, so Kubernetes does not remove them either. Disabling out-of-band access on the host while the node is still in the cluster removes these objects.
