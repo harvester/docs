@@ -13,7 +13,7 @@ description: Harvester provides two ways to upgrade. Users can either upgrade us
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/upgrade/index"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/upgrade/index"/>
 </head>
 
 Harvester is adopting a new lifecycle strategy that simplifies version management and upgrades. This strategy includes the following:
@@ -222,6 +222,14 @@ For write-heavy or business-critical virtual machines that may not converge duri
 Starting from v1.7.0, Harvester uses a Deployment-based upgrade repository instead of a VM-based approach for improved performance and reliability. See [harvester#7101](https://github.com/harvester/harvester/issues/7101) for details.
 :::
 
+### Upgrade repository storage
+
+If your cluster is already running Harvester v1.10 or later, use **Upgrade Storage Class** to choose where Harvester stores the ISO for this upgrade. For an online upgrade, open **Dashboard** > **Upgrade** and choose the class in the upgrade dialog. For an [air-gapped upgrade](#prepare-an-air-gapped-upgrade), choose the class under **Upload New Image**. This choice does not change the cluster's default StorageClass.
+
+If you submit an Upgrade without specifying a StorageClass or an existing upgrade image, Harvester uses the Kubernetes default StorageClass. If no default exists in that case, Harvester rejects the request before the upgrade starts.
+
+The StorageClass must provision a `ReadWriteOnce` (RWO) PVC with `Filesystem` volume mode and remain available while nodes drain. Raw `Block` volumes are not supported for the upgrade repository.
+
 1. Make sure to read the above `caution`.
 
 1. On the Harvester UI **Dashboard** screen, click **Upgrade**.
@@ -237,6 +245,12 @@ Starting from v1.7.0, Harvester uses a Deployment-based upgrade repository inste
     If you require customizations, see [Customize the Version](#customize-the-version).
 
     ![](/img/v1.2/upgrade/upgrade_select_version.png)
+
+1. If the **Upgrade Storage Class** field is available, keep the preselected class or choose a different eligible class. The UI preselects the Kubernetes default StorageClass only if it is eligible. If the field is shown but empty, select an eligible class before starting the upgrade. For an online upgrade, the selected class is stored on the Upgrade resource in the `harvesterhci.io/upgrade-storage-class` annotation.
+
+    For example, if `nfs-csi` is your cluster default and is eligible, the dialog preselects it as shown below. To store the ISO on Longhorn instead, select `harvester-longhorn` if it is eligible. The cluster default stays `nfs-csi`.
+
+    ![Online Upgrade Storage Class selector with the default nfs-csi class selected](/img/v1.10/upgrade/online-upgrade-storage-class.png)
 
 1. Click the progress indicator (the **circle** button) to view the status of each related process.
 
@@ -281,11 +295,13 @@ Harvester provides a dedicated UI page for importing an upgrade image in air-gap
 
 To start an upgrade, select either **Upload New Image** or **Select Existing Image**:
 
-- **Upload New Image**: Enter a name for the image, then choose a source type:
+- **Upload New Image**: Enter a name and, if the **Upgrade Storage Class** field is available, select an eligible class. Then choose a source type:
   - **Upload**: Click **Upload File** to select a local `.iso` file.
   - **Download**: Enter the URL of the ISO file (for example, `http://10.10.0.1/harvester.iso`) for Harvester to download directly.
 
-  Click **Upgrade** once the upload or download is complete.
+  ![Air-gapped Upgrade Storage Class selector with eligible choices and disabled internal classes](/img/v1.10/upgrade/air-gapped-upgrade-storage-class.png)
+
+  The selected class is stored on the new `VirtualMachineImage` as `spec.targetStorageClassName`; this air-gapped flow does not add the `harvesterhci.io/upgrade-storage-class` annotation to the Upgrade resource. Click **Upgrade** once the upload or download is complete.
 
 :::note
 
