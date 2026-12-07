@@ -5,7 +5,7 @@ title: "Third-Party Storage Support"
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/advanced/csidriver"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/advanced/csidriver"/>
 </head>
 
 _Available as of v1.5.0_
@@ -45,6 +45,20 @@ To enable Harvester to function well, use CSI drivers that support the following
 - Snapshot creation (volume and virtual machine snapshots)
 - Cloning (volume and virtual machine clones)
 - Usage of Read-Write-Many (RWX) volumes for [Live Migration](../vm/live-migration.md)
+
+## Install without a Longhorn default disk
+
+Set `install.skipLonghornDefaultDisk: true` to skip provisioning the Longhorn default disk during a fresh installation. A new cluster installed this way does not create the `harvester-longhorn`, `longhorn`, or `vmstate-persistence` StorageClasses. Longhorn workloads and CRDs remain installed. The compatibility StorageClass `longhorn-static` remains, but it is not a replacement for a default StorageClass or `vmstate-persistence`.
+
+After installation, install and configure your CSI driver and its StorageClasses according to the driver's documentation. Harvester does not create, configure, validate, or mark an external StorageClass as the Kubernetes default. Adding a Longhorn disk later provides Longhorn capacity but does not automatically recreate StorageClasses that were omitted by this installation profile.
+
+Before using storage-dependent features, configure the appropriate class for the operation:
+
+- [VM image operations](../image/upload-image.md) use their effective configured StorageClass.
+- [VM root and data volumes](../vm/create-vm.md) require a StorageClass compatible with the selected volume mode.
+- [Monitoring](../monitoring/harvester-monitoring.md#prerequisite-kubernetes-default-storageclass) and [Rancher K3K](./addons/rancher-k3k.md#prerequisite-kubernetes-default-storageclass) require a working Kubernetes default StorageClass when using the supplied add-on configurations. Run `kubectl get storageclass` and look for `(default)` before enabling either add-on.
+- [Upgrades](../upgrade/automatic.md#upgrade-repository-storage) require a selected or Kubernetes-default StorageClass compatible with the upgrade repository.
+- [Persistent EFI and vTPM state](../vm/clone-vm.md#efi-and-vtpm-persistent-state) require `vmstate-persistence`.
 
 ## Create Harvester cluster
 
