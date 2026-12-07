@@ -15,7 +15,7 @@ description: Starting from version `0.2.0`, Harvester can be installed automatic
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/install/pxe-boot-install"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/install/pxe-boot-install"/>
 </head>
 
 Starting from version `0.2.0`, Harvester can be installed automatically. This document provides an example to do an automatic installation with PXE boot.
@@ -487,6 +487,18 @@ The installer does not preload images during installation and instead pulls all 
 ### `harvester.install.mode=install` 
 
 Automatically starts the installer in install mode at boot. 
+
+### `harvester.install.skipLonghornDefaultDisk=true`
+
+Skips creation of the automatically created Longhorn default disk during a fresh installation. This parameter has the same effect as [`install.skipLonghornDefaultDisk`](./harvester-configuration.md#installskiplonghorndefaultdisk). Do not provide `data_disk` when using this parameter; Harvester must not use or format that disk.
+
+For example, append the parameter to an automatic-install kernel command:
+
+```
+kernel harvester-<version>-vmlinuz ip=dhcp net.ifnames=1 rd.cos.disable rd.noverifyssl console=tty1 root=live:http://10.100.0.10/harvester/rootfs.squashfs harvester.install.automatic=true harvester.install.config_url=http://10.100.0.10/harvester/config-create.yaml harvester.install.skipLonghornDefaultDisk=true
+```
+
+Kernel parameters have higher priority than values in the Harvester configuration file.
 
 ### `console=tty1` 
 
