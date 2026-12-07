@@ -1,7 +1,7 @@
 {
     "position": 7,
     "label": "Host Management",
-    "collapsible": false,
+    "collapsible": true,
     "collapsed": false,
     "link": {
       "type": "doc",
