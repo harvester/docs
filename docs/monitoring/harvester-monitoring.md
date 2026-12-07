@@ -6,21 +6,25 @@ title: "Monitoring"
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/monitoring/harvester-monitoring"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/monitoring/harvester-monitoring"/>
 </head>
 
 _Available as of v1.2.0_
 
 The monitoring feature is now implemented with an addon and is disabled by default in new installations.
 
-Users can enable/disable `rancher-monitoring` [addon](../advanced/addons.md) from the Harvester WebUI after installation.
+## Prerequisite: Kubernetes default StorageClass
+
+The supplied `rancher-monitoring` configuration uses the Kubernetes default StorageClass for persistent volumes. Harvester rejects attempts to enable Monitoring with that configuration if no default StorageClass exists. If you skipped the Longhorn default disk, [configure storage after installation](../advanced/csidriver.md#install-without-a-longhorn-default-disk) and make a suitable StorageClass the Kubernetes default first.
+
+To enable Monitoring after installation, go to **Advanced** > **Add-ons**, locate `rancher-monitoring`, and select **⋮** > **Enable**. See [Add-ons](../advanced/addons.md) for more information.
 
 Users can also enable/disable the `rancher-monitoring` addon in their Harvester installation by customizing the [harvester-configuration](../install/harvester-configuration.md#installaddons) file.
 
 For Harvester clusters upgraded from version v1.1.x, the monitoring feature is converted to an addon automatically and kept enabled as before.
 
 ## Dashboard Metrics
-Harvester has provided a built-in monitoring integration using [Prometheus](https://prometheus.io/). Monitoring is automatically enabled during the Harvester installations.
+After you enable Monitoring, Harvester collects metrics using [Prometheus](https://prometheus.io/).
 
 From the `Dashboard` page, users can view the cluster metrics and top 10 most used VM metrics respectively.
 Also, users can click the [Grafana](http://grafana.com/) dashboard link to view more dashboards on the Grafana UI.
