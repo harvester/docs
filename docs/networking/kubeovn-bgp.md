@@ -25,14 +25,6 @@ _Available as of v1.10.0_
 
 :::
 
-## Known Issue in v1.10.0
-
-:::caution
-
-In Harvester v1.10.0, traffic on Kube-OVN VLAN (underlay) subnets leaves the node without a VLAN tag. After you [create the external network](#create-an-external-network), apply the workaround in [Known Issue: Traffic on Kube-OVN VLAN (Underlay) Subnets Is Sent Untagged](./kubeovn-known-issue-underlay-vlan-tag.md#workaround) to the external subnet (for example, `subnetexternal`).
-
-:::
-
 ## Overview
 
 The Kube-OVN BGP speaker advertises the routes of overlay subnets to external BGP routers. External networks can then reach VMs on an overlay network using the VM's own overlay IP address, without NAT.
@@ -144,12 +136,6 @@ For BGP, set **NAT Outgoing** on the overlay subnet to **Disabled** (`natOutgoin
 Create the external network on the underlay. For more information, see [Underlay Configuration](./kubeovn-pureunderlay.md#underlay-configuration).
 
 The examples in this document use the provider network `pn1`, the VLAN `2017`, the network `vswitchexternal`, and the subnet `subnetexternal` (`10.115.48.0/21`, gateway `10.115.55.254`). Set **NAT Outgoing** on the external subnet to **Disabled**.
-
-:::info important
-
-In v1.10.0, after you create the external subnet, apply the workaround in [Known Issue: Traffic on Kube-OVN VLAN (Underlay) Subnets Is Sent Untagged](./kubeovn-known-issue-underlay-vlan-tag.md#workaround) to the subnet (for example, `subnetexternal` on VLAN `2017`).
-
-:::
 
 ### Connect the VPC to the External Network
 
@@ -529,7 +515,7 @@ Run the following commands in `vtysh` on the FRR router.
 | Speaker pod is not running | **Speaker Hosts** in the BGP speaker settings, and the pod events and logs |
 | BGP session is established but no routes are received | BGP is enabled on the subnet, and the speaker logs |
 | Next hop is the host IP instead of the external LRP | **Next Hop (IPv4)** in the BGP speaker settings, and the IP from `kubectl get ovn-eip` |
-| Router has the routes but the VM is unreachable | Gateway node labels, VPC external settings and default route, the [known issue workarounds](#known-issue-in-v1100), and firewalls on the return path |
+| Router has the routes but the VM is unreachable | Gateway node labels, VPC external settings and default route, and firewalls on the return path |
 | Routes disappear after a node fails | Speaker placement, ECMP on the external router, and BGP convergence |
 
 Useful commands:

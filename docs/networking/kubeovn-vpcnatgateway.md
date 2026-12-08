@@ -21,12 +21,6 @@ keywords:
 
 :::
 
-:::caution
-
-In Harvester v1.10.0, SNAT through the VPC NAT Gateway stops working a few minutes after the gateway starts when the external network is a Kube-OVN underlay VLAN subnet. Before you create a VPC NAT Gateway, apply the workaround in [Known Issue: SNAT Through a VPC NAT Gateway Stops Working on Underlay External Networks](./kubeovn-known-issue-gateway-snat.md#workaround). You need to apply it only once per cluster.
-
-:::
-
 NAT enables external connectivity or inbound access: SNAT (Source NAT) allows VMs (or pods) inside a private overlay network / VPC to access external networks (e.g. internet) by translating their internal source IP to a public (or external-network-shared) IP. DNAT (Destination NAT) allows external hosts to reach internal VMs/pods by mapping a public IP / port to an internal private IP / port (e.g. to SSH into an internal VM).
 
 Flexible networking for VPCs / overlay networks: Using NAT (SNAT / DNAT) with Kube-OVN means you can build isolated private subnets / VPCs and still allow controlled egress (outbound) or ingress (inbound) traffic. This is especially relevant for VM workloads managed by Harvester, where VMs may need internet access or to expose services externally.
