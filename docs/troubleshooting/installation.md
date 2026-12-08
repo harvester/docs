@@ -6,7 +6,7 @@ title: "Installation"
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/troubleshooting/index"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/troubleshooting/index"/>
 </head>
 
 The following sections contain tips to troubleshoot or get assistance with failed installations.
@@ -21,6 +21,26 @@ Users can press the key combination `CTRL + ALT + F2` to switch to another TTY a
 ## Meeting hardware requirements
 
 - Check that your hardware meets the [minimum requirements](../install/requirements.md#hardware-requirements) to complete installation.
+
+## Expected state when skipping the Longhorn default disk
+
+On a node installed with `install.skipLonghornDefaultDisk: true`, the following state is expected and does not indicate an installation failure:
+
+- No partition is labeled `HARV_LH_DEFAULT`.
+- `/var/lib/harvester/defaultdisk` does not exist.
+- The node does not have the `node.longhorn.io/create-default-disk=true` default-disk creation label.
+
+Use the following commands to inspect the disk layout and StorageClasses:
+
+```shell
+lsblk -o NAME,LABEL,SIZE
+kubectl get storageclass
+kubectl get storageclass vmstate-persistence
+```
+
+The `kubectl get storageclass` output identifies the Kubernetes default StorageClass. If no default StorageClass exists, configure one before enabling [Monitoring](../monitoring/harvester-monitoring.md#prerequisite-kubernetes-default-storageclass) or [K3K](../advanced/addons/rancher-k3k.md#prerequisite-kubernetes-default-storageclass). To [start an upgrade](../upgrade/automatic.md#upgrade-repository-storage) without a default StorageClass, select an eligible StorageClass or use an existing upgrade image. If `vmstate-persistence` is missing, configure it before enabling persistent EFI or vTPM state.
+
+Do not repartition the installation disk to recover the skipped space. To add Longhorn capacity, follow [Multi-disk Management](../host/host.md#multi-disk-management). Adding a disk does not automatically recreate `harvester-longhorn` or `vmstate-persistence`; configure the required StorageClasses explicitly.
 
 ## Stuck in `Loading images. This may take a few minutes...`
 

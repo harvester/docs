@@ -13,7 +13,7 @@ description: To import virtual machine images in the **Images** page, enter a UR
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/image/upload-image"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/image/upload-image"/>
 </head>
 
 Currently, there are three ways that are supported to create an image: uploading images via URL, uploading images via local files, and creating images via volumes.
@@ -173,6 +173,10 @@ On the **Volumes** page, click **Export Image**. Enter the image name and select
 
 When creating an image, select a [StorageClass](../advanced/storageclass.md) on the **Storage** tab. Harvester selects the image backend according to the type of storage.
 
+Starting with v1.10.0, the form keeps the current selection if it is still selectable. Otherwise, it selects the Kubernetes default StorageClass, `longhorn`, or the first selectable class, in that order. If none are selectable, the form prompts you to create a StorageClass before creating an image.
+
+![Image creation form showing the message displayed when no StorageClass is selectable](/img/v1.10/image/no-selectable-storage-classes.png)
+
 | Image Backend | StorageClass | Image Storage |
 | --- | --- | --- |
 | Longhorn backing image | Longhorn V1 Data Engine | Harvester creates an image-specific StorageClass that inherits parameters such as the number of replicas, node selectors, and disk selectors from the selected StorageClass. The image does not use the selected StorageClass directly. |
@@ -189,7 +193,7 @@ To create an image in third-party storage:
 
 Harvester uses CDI to import the image into a golden image PVC in the selected StorageClass. Volumes created from the image use the clone strategy configured in the StorageClass CDI settings.
 
-![](/img/v1.2/image-storageclass.png)
+![Image Storage tab with a non-Longhorn StorageClass selected](/img/v1.10/image/image-storage-class.png)
 
 ### Image Labels
 

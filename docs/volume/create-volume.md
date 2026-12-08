@@ -9,7 +9,7 @@ description: Create a volume from the Volume page.
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/volume/index"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/volume/index"/>
 </head>
 
 ## Create an Empty Volume
@@ -25,6 +25,9 @@ description: Create a volume from the Volume page.
 
 1. Choose `New` in `Source`.
 1. Select an existing `StorageClass`.
+
+   Starting with v1.10.0, the form keeps the current selection if it is still selectable. Otherwise, it selects the Kubernetes default StorageClass, `longhorn`, or the first selectable class, in that order. If none are selectable, create a [StorageClass](../advanced/storageclass.md) before creating the volume.
+
 1. Configure the `Size` of the volume.
 
 ![create-empty-volume](/img/v1.2/volume/create-empty-volume.png)
