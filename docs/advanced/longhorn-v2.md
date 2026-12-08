@@ -81,6 +81,20 @@ The Longhorn V2 Data Engine is only available for newly created volumes and imag
 
   Volumes and images created using the new StorageClass are backed by the Longhorn V2 Data Engine.
 
+## Backing Up Virtual Machines
+
+:::caution
+
+The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10 and is not generally available (GA).
+
+:::
+
+Harvester supports only [local VM snapshots](../vm/backup-restore.md#vm-snapshot--restore) for virtual machines with any Longhorn V2 volume. Requests to create VM backups for these virtual machines are rejected.
+
+Virtual machines using only Longhorn V1 volumes can still use **Native** backups. For compatible third-party CSI storage, use [third-party backup and restore](../vm/backup-restore.md#restic-and-kopia-backups).
+
+Local snapshots remain in the cluster and are not copied to a backup target.
+
 ## CPU Core Configuration with CPU-Pinned VMs
 
 _Available as of v1.9.0_
