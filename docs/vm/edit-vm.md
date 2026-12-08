@@ -51,7 +51,7 @@ For more details about the network implementation, please refer to the [Networki
 
 _Available as of v1.10.0_
 
-You can move an existing network interface of a running virtual machine (VM) to a different VM Network without restarting the virtual machine. For example, you can move a workload from VLAN 100 to VLAN 200, or from one overlay network to another. Harvester applies the change by live-migrating the VM. The target `virt-launcher` pod attaches to the new network, and the guest OS continues running.
+You can move an existing network interface of a running virtual machine (VM) to a different VM Network without restarting the VM. For example, you can move a workload from VLAN 100 to VLAN 200, or from one overlay network to another. Harvester applies the change by live-migrating the VM. The target `virt-launcher` pod attaches to the new network, and the guest OS continues running.
 
 To change the network using the web UI:
 
@@ -66,7 +66,7 @@ To change the network using the web UI:
 The change is applied without a restart only when all of the following conditions are met:
 
 - The virtual machine is [live-migratable](./live-migration.md#live-migratable-virtual-machines).
-- The source and destination networks are of the same type: both are VLAN or untagged (bridge) networks, or both are [overlay networks](../networking/harvester-network.md#overlay-network-experimental). When an interface moves to another overlay network, Kube-OVN assigns it an IP address from the subnet of the new network.
+- The source and destination networks are of the same type: both are VLAN or untagged (`bridge`) networks, or both are [overlay networks](../networking/harvester-network.md#overlay-network-experimental). When an interface moves to another overlay network, Kube-OVN assigns it an IP address from the subnet of the new network.
 - Only the network binding of existing interfaces is modified. The interface name, model, type, and MAC address remain unchanged, and no other VM configuration settings are modified.
 
 In all other cases, Harvester prompts you to restart the virtual machine, and the change takes effect after the restart. The following changes always require a restart:
@@ -96,7 +96,7 @@ KubeVirt adds the `MigrationRequired` condition to the `VirtualMachineInstance` 
 
 _Available as of v1.11.0_
 
-You can remove a network interface from a running virtual machine (VM) without restarting it. Harvester hot-unplugs the interface by live-migrating the VM. The interface disappears from the guest operating system, and KubeVirt removes it from the VM configuration after the migration is completed.
+You can remove a network interface from a running virtual machine (VM) without restarting it. Harvester hot-unplugs the interface by live-migrating the VM. The interface disappears from the guest operating system, and KubeVirt removes it from the VM configuration after the migration completes.
 
 To remove a network interface using the web UI:
 
@@ -134,7 +134,7 @@ You can change the node scheduling rules of a running virtual machine without re
 - Node affinity and virtual machine (pod) affinity rules.
 - Tolerations.
 
-If the node that the virtual machine runs on no longer matches the node selector or the required node affinity rules, Harvester live-migrates the virtual machine to a node that matches them. The Kubernetes scheduler selects the target node. Preferred node affinity rules and virtual machine affinity rules do not trigger a migration. They are considered the next time the virtual machine is migrated or restarted.
+If the node running the VM no longer matches the node selector or required node affinity rules, Harvester live-migrates the VM to a matching node. The Kubernetes scheduler selects the target node. Preferred node affinity rules and virtual machine affinity rules do not trigger a migration. They are considered the next time the virtual machine is migrated or restarted.
 
 To change the node scheduling using the web UI:
 
