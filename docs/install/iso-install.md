@@ -121,6 +121,12 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
 	The default MTU value of the bonded NIC is `1500`. If you require a different MTU value, configure the [`install.management_interface`](./harvester-configuration.md#installmanagement_interface) setting in a Harvester configuration file per following step.
 	:::
 
+	:::note
+
+	**Dual-stack (experimental)**: Use the **Network type** field to choose between **IPv4 only** (default) and **IPv4,IPv6 (dual-stack, IPv4-first)**. The network must provide IPv6 addresses through SLAAC or DHCPv6. The IPv6 address of the management interface is always assigned dynamically, even when you use a static IPv4 address. The installer displays a warning when you choose dual-stack. Press **Enter** again to confirm. You must choose the same network type on all nodes in the cluster. On the final confirmation screen, a dual-stack installation lists `ip_families` with the values `IPv4` and `IPv6`, together with the dual-stack `cluster_dns`, `cluster_pod_cidr`, and `cluster_service_cidr` values. For more information, see [Dual-Stack IPv4-First Networking](../networking/dual-stack.md).
+
+	:::
+
 1. (Optional) Configure the CIDRs for the cluster pods and services.
 
     If you want to use the default values, leave the fields blank.
@@ -140,6 +146,8 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
     - **Pod CIDR**: 172.16.0.0/16
     - **Service CIDR**: 172.22.0.0/16
     - **Cluster DNS IP**: 172.22.0.10
+
+    If you selected the dual-stack network type, the fields are pre-filled with IPv4,IPv6 values (`10.52.0.0/16,fd52::/56`, `10.53.0.0/16,fd53::/112`, and `10.53.0.10,fd53::a`). Enter an IPv4 value followed by an IPv6 value, separated by a comma. IPv6-first values are rejected.
 
 1. (Optional) Configure the `DNS Servers`. Use commas as a delimiter to add more DNS servers. Leave it blank to use the default DNS server.
 

@@ -175,6 +175,12 @@ value: '{"share-storage-network":false}'
 </TabItem>
 </Tabs>
 
+### Dual-Stack RWX Network
+
+_Available as of v1.10.0_
+
+On a dual-stack cluster, you can add an IPv6 range to this setting (experimental). The fields, rules, and examples are the same for the storage, VM migration, and RWX networks. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
+
 ### Post-Configuration Steps
 
 :::info important

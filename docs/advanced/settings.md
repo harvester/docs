@@ -513,6 +513,8 @@ Changes to the server address list are applied to all nodes.
 
 :::
 
+In v1.10.0 and later, the list can contain hostnames, IPv4 addresses, and IPv6 addresses (for example, `2001:db8::1`), which allows you to use NTP servers on [dual-stack](../networking/dual-stack.md) networks. Duplicate entries are removed automatically, and the order of the remaining entries is preserved because the first server that responds is used.
+
 **Default value**: ""
 
 **Example**:
@@ -741,6 +743,7 @@ Changing this setting restarts all `longhorn-csi-plugin` pods, which temporarily
   - `clusterNetwork`: Cluster network to use (must be pre-configured).
   - `range`: IPv4 CIDR range for RWX network IPs.
   - `exclude`: (Optional) List of IP addresses or ranges to exclude from allocation.
+  - `rangeV6`, `rangeV6Start`, `rangeV6End`: (Optional, experimental) IPv6 range of the RWX network. Available as of v1.10.0 on dual-stack clusters only. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
 
 ### `server-version`
 
@@ -831,6 +834,8 @@ Specify an IP range in the IPv4 CIDR format. The number of IPs must be four time
   "range": "192.168.0.0/24"
 }
 ```
+
+**Dual-stack (experimental)**: In v1.10.0 and later, on a [dual-stack cluster](../networking/dual-stack.md), you can also specify the optional fields `rangeV6`, `rangeV6Start`, and `rangeV6End`. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
 
 ### `support-bundle-image`
 
@@ -1339,6 +1344,8 @@ Specify an IP range in the IPv4 CIDR format. The number of IP addresses must be 
   "range": "192.168.1.0/24"
 }
 ```
+
+**Dual-stack (experimental)**: In v1.10.0 and later, on a [dual-stack cluster](../networking/dual-stack.md), you can also specify the optional fields `rangeV6`, `rangeV6Start`, and `rangeV6End`. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
 
 ### `volume-snapshot-class`
 
