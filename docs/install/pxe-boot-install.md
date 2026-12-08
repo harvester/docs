@@ -490,7 +490,7 @@ Automatically starts the installer in install mode at boot.
 
 ### `harvester.install.skipLonghornDefaultDisk=true`
 
-Skips creation of the automatically created Longhorn default disk during a fresh installation. This parameter has the same effect as [`install.skipLonghornDefaultDisk`](./harvester-configuration.md#installskiplonghorndefaultdisk). Do not provide `data_disk` when using this parameter; Harvester must not use or format that disk.
+Skips automatic creation of the Longhorn default disk during a fresh installation. This parameter has the same effect as [`install.skipLonghornDefaultDisk`](./harvester-configuration.md#installskiplonghorndefaultdisk). Do not provide `data_disk` when using this parameter; Harvester must not use or format that disk.
 
 For example, append the parameter to an automatic-install kernel command:
 

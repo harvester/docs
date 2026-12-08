@@ -50,7 +50,7 @@ To enable Harvester to function well, use CSI drivers that support the following
 
 Set `install.skipLonghornDefaultDisk: true` to skip provisioning the Longhorn default disk during a fresh installation. A new cluster installed this way does not create the `harvester-longhorn`, `longhorn`, or `vmstate-persistence` StorageClasses. Longhorn workloads and CRDs remain installed. The compatibility StorageClass `longhorn-static` remains, but it is not a replacement for a default StorageClass or `vmstate-persistence`.
 
-After installation, install and configure your CSI driver and its StorageClasses according to the driver's documentation. Harvester does not create, configure, validate, or mark an external StorageClass as the Kubernetes default. Adding a Longhorn disk later provides Longhorn capacity but does not automatically recreate StorageClasses that were omitted by this installation profile.
+After installation, install and configure your CSI driver and its StorageClasses according to the driver's documentation. Harvester does not automatically set an external CSI StorageClass as the Kubernetes default. Adding a Longhorn disk later provides Longhorn capacity but does not automatically recreate StorageClasses that were omitted by this installation profile.
 
 Before using storage-dependent features, configure the appropriate class for the operation:
 

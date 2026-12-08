@@ -54,7 +54,7 @@ Cloning a virtual machine without volume data creates a new virtual machine with
 
 Harvester supports cloning virtual machines that use persistent EFI or vTPM states. During cloning, Harvester copies the underlying persistent data that the guest operating system depends on. This ensures the cloned virtual machine retains vital configuration details, such as EFI NVRAM settings and vTPM-stored data (including BitLocker recovery keys).
 
-New persistent EFI and vTPM state requires the `vmstate-persistence` StorageClass. If this StorageClass is unavailable, the **Basics** tab displays a message and prevents you from enabling persistent state, including when you create a VM from a template or clone. You can still turn off persistent state that is already enabled on an existing VM. A VM can restart if it reuses an existing, usable backend-state PVC.
+New persistent EFI and vTPM state requires the `vmstate-persistence` StorageClass. If this StorageClass is unavailable, the **Basics** tab displays a message and prevents you from enabling persistent state, including when you create a VM from a template or clone. You can still turn off persistent state that is already enabled on an existing VM, and the VM can still restart if it reuses an existing, usable backend-state PVC.
 
 ![VM Basics tab showing disabled TPM Persistent State and a message about the missing vmstate-persistence StorageClass](/img/v1.10/vm/persistent-state-storage-class-unavailable.png)
 

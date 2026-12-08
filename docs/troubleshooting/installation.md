@@ -22,7 +22,7 @@ Users can press the key combination `CTRL + ALT + F2` to switch to another TTY a
 
 - Check that your hardware meets the [minimum requirements](../install/requirements.md#hardware-requirements) to complete installation.
 
-## Skip Longhorn default disk expected state
+## Expected state when skipping the Longhorn default disk
 
 On a node installed with `install.skipLonghornDefaultDisk: true`, the following state is expected and does not indicate an installation failure:
 
@@ -38,7 +38,7 @@ kubectl get storageclass
 kubectl get storageclass vmstate-persistence
 ```
 
-The `kubectl get storageclass` output identifies the Kubernetes default StorageClass. If no default StorageClass exists, configure one before enabling [Monitoring](../monitoring/harvester-monitoring.md#prerequisite-kubernetes-default-storageclass), [K3K](../advanced/addons/rancher-k3k.md#prerequisite-kubernetes-default-storageclass), or starting an [upgrade](../upgrade/automatic.md#upgrade-repository-storage). If `vmstate-persistence` is missing, configure it before enabling persistent EFI or vTPM state.
+The `kubectl get storageclass` output identifies the Kubernetes default StorageClass. If no default StorageClass exists, configure one before enabling [Monitoring](../monitoring/harvester-monitoring.md#prerequisite-kubernetes-default-storageclass) or [K3K](../advanced/addons/rancher-k3k.md#prerequisite-kubernetes-default-storageclass). To [start an upgrade](../upgrade/automatic.md#upgrade-repository-storage) without a default StorageClass, select an eligible StorageClass or use an existing upgrade image. If `vmstate-persistence` is missing, configure it before enabling persistent EFI or vTPM state.
 
 Do not repartition the installation disk to recover the skipped space. To add Longhorn capacity, follow [Multi-disk Management](../host/host.md#multi-disk-management). Adding a disk does not automatically recreate `harvester-longhorn` or `vmstate-persistence`; configure the required StorageClasses explicitly.
 

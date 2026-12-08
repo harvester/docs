@@ -664,7 +664,7 @@ install:
 
 **Versions**: v1.10.0 and later
 
-**Definition**: Fresh-install-only setting that skips creation of the automatically created Longhorn default disk.
+**Definition**: Fresh-install-only setting that skips automatic creation of the Longhorn default disk.
 
 **Default value**: `false`
 

@@ -226,9 +226,9 @@ Starting from v1.7.0, Harvester uses a Deployment-based upgrade repository inste
 
 If your cluster is already running Harvester v1.10 or later, use **Upgrade Storage Class** to choose where Harvester stores the ISO for this upgrade. For an online upgrade, open **Dashboard** > **Upgrade** and choose the class in the upgrade dialog. For an [air-gapped upgrade](#prepare-an-air-gapped-upgrade), choose the class under **Upload New Image**. This choice does not change the cluster's default StorageClass.
 
-If you submit an Upgrade without specifying a StorageClass or an existing upgrade image, Harvester uses the Kubernetes default StorageClass. If no default exists in that case, Harvester rejects the request before the upgrade starts.
+If you submit an Upgrade without specifying a StorageClass or an existing upgrade image, Harvester uses the Kubernetes default StorageClass. If neither is specified and no default StorageClass exists, Harvester rejects the request before the upgrade starts.
 
-The StorageClass must provision a `ReadWriteOnce` (RWO) PVC with `Filesystem` volume mode and remain available while nodes drain. Raw `Block` volumes are not supported for the upgrade repository.
+The StorageClass must provision a `ReadWriteOnce` (RWO) PVC with `Filesystem` volume mode that remains available while nodes drain. Raw `Block` volumes are not supported for the upgrade repository.
 
 1. Make sure to read the above `caution`.
 
@@ -248,7 +248,7 @@ The StorageClass must provision a `ReadWriteOnce` (RWO) PVC with `Filesystem` vo
 
 1. If the **Upgrade Storage Class** field is available, keep the preselected class or choose a different eligible class. The UI preselects the Kubernetes default StorageClass only if it is eligible. If the field is shown but empty, select an eligible class before starting the upgrade. For an online upgrade, the selected class is stored on the Upgrade resource in the `harvesterhci.io/upgrade-storage-class` annotation.
 
-    For example, if `nfs-csi` is your cluster default and is eligible, the dialog preselects it as shown below. To store the ISO on Longhorn instead, select `harvester-longhorn` if it is eligible. The cluster default stays `nfs-csi`.
+    For example, if `nfs-csi` is the cluster's default StorageClass and is eligible, the dialog preselects it as shown below. To store the ISO on Longhorn instead, select `harvester-longhorn` if it is eligible. The cluster's default StorageClass stays `nfs-csi`.
 
     ![Online Upgrade Storage Class selector with the default nfs-csi class selected](/img/v1.10/upgrade/online-upgrade-storage-class.png)
 

@@ -14,7 +14,7 @@ The **Upgrade** button on the **Dashboard** screen becomes selectable whenever a
 
 ### Upgrade repository StorageClass
 
-Starting with v1.10.0, new upgrade repositories use the StorageClass selected for the Upgrade or, when no class is selected, the Kubernetes default StorageClass. Existing clusters whose Kubernetes default StorageClass is non-Longhorn therefore use that class for new upgrade repositories after upgrading.
+Starting with v1.10.0, new upgrade repositories use the StorageClass selected for the Upgrade or, when no class is selected, the Kubernetes default StorageClass. On clusters with a non-Longhorn default StorageClass, this fallback uses that class instead of Longhorn.
 
 This change does not repartition nodes, change existing Longhorn disks, or migrate existing data. Before upgrading, ensure that the selected or default StorageClass can provision an RWO `Filesystem` PVC that remains available while nodes drain. Raw `Block` volumes are unsupported for upgrade repositories in this release.
 
