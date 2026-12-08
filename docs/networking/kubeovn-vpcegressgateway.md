@@ -25,14 +25,6 @@ _Available as of v1.10.0_
 
 :::
 
-## Known Issue in v1.10.0
-
-:::caution
-
-In Harvester v1.10.0, traffic on Kube-OVN VLAN (underlay) subnets leaves the node without a VLAN tag. After you [create the external network](#create-an-external-network), apply the workaround in [Known Issue: Traffic on Kube-OVN VLAN (Underlay) Subnets Is Sent Untagged](./kubeovn-known-issue-underlay-vlan-tag.md#workaround) to the external subnet (for example, `subnetexternal`).
-
-:::
-
 ## Overview
 
 The Kube-OVN VPC Egress Gateway gives VMs in a custom VPC access to external networks, such as the internet or an enterprise underlay network. Traffic from the selected VPC subnets leaves the cluster through dedicated gateway instances.
@@ -153,12 +145,6 @@ Create the internal (tenant) network, which includes the custom VPC (`commonvpc`
 Create the external network on the underlay. For more information, see [Underlay Configuration](./kubeovn-pureunderlay.md#underlay-configuration).
 
 The examples in this document use the provider network `pn1`, the VLAN `2017`, the network `vswitchexternal`, and the subnet `subnetexternal` (`10.115.48.0/21`, gateway `10.115.55.254`).
-
-:::info important
-
-In v1.10.0, after you create the external subnet, apply the workaround in [Known Issue: Traffic on Kube-OVN VLAN (Underlay) Subnets Is Sent Untagged](./kubeovn-known-issue-underlay-vlan-tag.md#workaround) to the subnet (for example, `subnetexternal` on VLAN `2017`).
-
-:::
 
 ### Enable the BFD Port on the VPC
 
@@ -465,4 +451,3 @@ The firewall rules are for testing only. If the pod restarts, the rules are remo
 ## Limitations
 
 - The VPC Egress Gateway supports egress SNAT only. It does not support DNAT or inbound access.
-- In v1.10.0, you must apply the workaround for the [underlay VLAN tag](./kubeovn-known-issue-underlay-vlan-tag.md) known issue.
