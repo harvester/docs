@@ -17,11 +17,11 @@ keywords:
   <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/community-ecosystem"/>
 </head>
 
-This page is an index of open source projects and tools that extend Harvester, grouped by category. For partner products that are certified for SUSE Virtualization, see the [SUSE Partner Certified Solutions Catalog](https://www.suse.com/pcsc/home#search?productName=&sortOrder.sortOrder=1&partnerName=&platforms=1031&pagination.resultsPerPage=20&pagination.pageIndex=1).
+This page is an index of open source projects and tools that extend Harvester, grouped by category. For partner products certified for SUSE Virtualization, see the [SUSE Partner Certified Solutions Catalog](https://www.suse.com/pcsc/home#search?productName=&sortOrder.sortOrder=1&partnerName=&platforms=1031&pagination.resultsPerPage=20&pagination.pageIndex=1).
 
 :::caution
 
-Projects that are not maintained by the Harvester project are developed by their authors and provided as is. They are not supported by SUSE or the Harvester project. Review the license and maintenance status of each project, and test them before using them in production.
+Projects not maintained by the Harvester team are provided as is and are not supported by SUSE or the Harvester project. Review each project's license and maintenance status, and test it before using it in production.
 
 :::
 
@@ -35,7 +35,7 @@ The following projects are maintained by the Harvester team and released separat
 | [Cluster API Provider](https://github.com/harvester/cluster-api-provider-harvester) | Create Kubernetes clusters on Harvester with Cluster API. |
 | [Node Driver](https://github.com/harvester/docker-machine-driver-harvester) | Provision guest cluster nodes from Rancher. |
 | [Experimental Add-ons](https://github.com/harvester/experimental-addons) | Add-ons that are not packaged with Harvester. Not for production use. |
-| [MCP Server](https://github.com/harvester/harvester-mcp-server) | Access to Harvester resources for the Rancher AI agent. |
+| [MCP Server](https://github.com/harvester/harvester-mcp-server) | Provide the Rancher AI agent with Model Context Protocol (MCP) access to Harvester resources. |
 | [Storage Validator](https://github.com/harvester/storage-validator) | Validate a storage backend before you use it with Harvester. |
 | [Harvester Perf](https://github.com/harvester/harvester-perf) | Performance testing and benchmarking tools. |
 | [VM Import Controller](https://github.com/harvester/vm-import-controller) | Import virtual machines from VMware vSphere and OpenStack. See [VM Import](./advanced/addons/vmimport.md). |
@@ -61,7 +61,7 @@ The following projects migrate virtual machines from other platforms to Harveste
 
 | Project | Description | Maintainer |
 | --- | --- | --- |
-| [Forklift](https://github.com/kubev2v/forklift) | Upstream of the SUSE VM Migration Toolkit. | Forklift project |
+| [Forklift](https://github.com/kubev2v/forklift) | Upstream project for the SUSE VM Migration Toolkit. | Forklift project |
 | [VM Import UI](https://github.com/doccaz/vm-import-ui) | User interface for the VM Import Controller. | doccaz |
 | [harvester-windows-cloudbase](https://github.com/abonillabeeche/harvester-windows-cloudbase) | Windows worker image for Coriolis migrations (`coriolis` flavor). | abonillabeeche |
 | [Coriolis Windows Worker](https://github.com/doccaz/coriolis-windows-worker) | Windows worker image builder for Coriolis migrations. | doccaz |
@@ -99,7 +99,7 @@ The following projects help you build images and configure guests.
 | Project | Description | Maintainer |
 | --- | --- | --- |
 | [Cloud-Init Editor](https://doccaz.github.io/cloud-init) | Generate cloud-init files for virtual machines. | doccaz |
-| [harvester-windows-cloudbase](https://github.com/abonillabeeche/harvester-windows-cloudbase) | Windows golden images with VMDP, Cloudbase-Init, and sysprep. | abonillabeeche |
+| [harvester-windows-cloudbase](https://github.com/abonillabeeche/harvester-windows-cloudbase) | Windows golden images with VMDP, Cloudbase-Init, and Sysprep. | abonillabeeche |
 | [HarvesterAutoMS](https://github.com/jniedergang/HarvesterAutoMS) | Unattended Windows Server 2025 installation. | jniedergang |
 | [Packer Plugin](https://github.com/hulto/packer-plugin-harvester-packer) | Build virtual machine images with Packer. | hulto |
 
