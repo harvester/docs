@@ -31,7 +31,6 @@ Every node with an active Longhorn V2 Data Engine requires the following dedicat
 The Longhorn V2 Data Engine currently does not support the following operations:
 
 - Backing image creation and usage
-- Volume encryption
 - Harvester does not automatically coordinate Longhorn V2 SPDK CPU assignment with virtual machine CPU pinning. Configure SPDK CPU assignment before running CPU-pinned virtual machines on nodes where the Longhorn V2 Data Engine is enabled. For more information, see [CPU Core Configuration with CPU-Pinned VMs](#cpu-core-configuration-with-cpu-pinned-vms).
 
 ## Using the Longhorn V2 Data Engine

@@ -21,7 +21,7 @@ Harvester allows you to encrypt and decrypt virtual machine images. The encrypti
 
 :::note
 
-This feature only supports the Longhorn V1 Data Engine. You cannot encrypt and decrypt images that are stored in other storage solutions.
+This feature supports images stored in Longhorn only. The Longhorn V1 Data Engine is supported as of v1.4.0, and the Longhorn V2 Data Engine as of v1.10.0. You cannot encrypt and decrypt images that are stored in other storage solutions, such as LVM or third-party storage. For the supported combinations, see [Supported StorageClasses](#supported-storageclasses).
 
 :::
 
@@ -62,12 +62,12 @@ Prepare the following resources:
 
   The example contains the default YAML code for Kubernetes secrets. Aside from this, you can use [encryption options for LUKS mode](https://wiki.archlinux.org/title/Dm-crypt/Device_encryption#Encryption_options_for_LUKS_mode), which is a cryptsetup operating mode. Harvester v1.4.1 and later versions support these options, but you must verify that these are supported by your nodes.
 
-  | Option | Possible Values |
-  | --- | --- |
+  | Option            | Possible Values                                                                      |
+  | ----------------- | ------------------------------------------------------------------------------------ |
   | CRYPTO_KEY_CIPHER | aes-xts-plain, aes-xts-plain64, aes-cbc-plain, aes-cbc-plain64, aes-cbc-essiv:sha256 |
-  | CRYPTO_KEY_HASH | sha256, sha384, sha512 |
-  | CRYPTO_KEY_SIZE | 256, 384, 512 |
-  | CRYPTO_PBKDF | argon2i, argon2id, pbkdf2 |
+  | CRYPTO_KEY_HASH   | sha256, sha384, sha512                                                               |
+  | CRYPTO_KEY_SIZE   | 256, 384, 512                                                                        |
+  | CRYPTO_PBKDF      | argon2i, argon2id, pbkdf2                                                            |
 
   You can create a secret in the system namespace using kubectl or the Harvester UI (**Edit as YAML** feature). Resources in the system namespace are not displayed on the Harvester UI **Secrets** screen.
   :::
@@ -100,11 +100,32 @@ Prepare the following resources:
   volumeBindingMode: Immediate
   ```
 
+  To store the image in a Longhorn V2 Data Engine volume, also add `dataEngine: "v2"` to `parameters`.
+
   :::info important
 
   You can create a secret in the system namespace using the Harvester UI (**Edit as YAML** feature) and kubectl. Resources in the system namespace are not displayed on the Harvester UI **Secrets** screen.
 
   :::
+
+## Supported StorageClasses
+
+Harvester creates the encrypted or decrypted image by copying the source image to the target StorageClass. The source and target must be compatible.
+
+| Source image               | Target image            | Result    |
+| -------------------------- | ----------------------- | --------- |
+| Longhorn V1 Data Engine    | Longhorn V1 Data Engine | Supported |
+| Longhorn V2 Data Engine    | Longhorn V2 Data Engine | Supported |
+| Longhorn V1 Data Engine    | Longhorn V2 Data Engine | Rejected  |
+| Longhorn V2 Data Engine    | Longhorn V1 Data Engine | Rejected  |
+| LVM or third-party storage | Any                     | Rejected  |
+
+Harvester also checks the following:
+
+- To encrypt an image, the target StorageClass must have `encrypted: "true"`. You cannot encrypt an image that is already encrypted.
+- To decrypt an image, the target StorageClass must not be encrypted. You cannot decrypt an image that is not encrypted.
+- The target StorageClass must not be tied to a specific backing image (`backingImage` parameter).
+- You must have permission to read the source image, including when it is in another namespace.
 
 ## Encrypt a Virtual Machine Image
 
@@ -138,9 +159,9 @@ Prepare the following resources:
 
   ![](/img/v1.4/image/create-decrypted-image.png)
 
-1. On the **Storage** tab, select **harvester-longhorn (Default)** or another commonly used StorageClass.
+1. On the **Storage** tab, select a StorageClass that is not encrypted, such as **harvester-longhorn (Default)**.
 
-  Harvester uses the StorageClass of the source image that you want to decrypt.
+  For an image that uses the Longhorn V2 Data Engine, select an unencrypted StorageClass that also uses the Longhorn V2 Data Engine.
 
   ![](/img/v1.4/image/select-normal-storage-class.png)
 
@@ -173,3 +194,4 @@ You cannot perform the following actions:
 - Export a new image from an encrypted image
 - Download an encrypted image
 - Upload an encrypted image
+- Change the source image or the operation (encrypt or decrypt) of an encrypted or decrypted image after it is created
