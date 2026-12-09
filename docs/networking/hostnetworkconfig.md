@@ -161,70 +161,6 @@ ovs-vsctl show
 Reverting to the Default Underlay:
 Clear the **Underlay** option to disable the custom underlay interface. The agent restores the `ovn.kubernetes.io/tunnel_interface` annotation to the default management interface, and Kube-OVN reconfigures the tunnel endpoints accordingly.
 
-### Dual-Stack Host Networks
-
-_Available as of v1.10.0_
-
-:::note
-
-Dual-stack IPv4-first networking is an *experimental* feature. For information about feature maturity, see [Feature Labels](../getting-started/document-conventions.md#feature-labels).
-
-:::
-
-On a [dual-stack cluster](./dual-stack.md), a HostNetworkConfig can assign IPv6 addresses to the VLAN sub-interfaces in addition to, or instead of, IPv4 addresses. Use the `spec.ipFamily` field to select the address families of the interface:
-
-| `spec.ipFamily` | Description |
-| --- | --- |
-| `ipv4` (default) | IPv4 only. This is the behavior of previous versions. |
-| `ipv6` | IPv6 only on the VLAN sub-interface. |
-| `dual-ipv4-ipv6` | IPv4 and IPv6 on the same VLAN sub-interface, with IPv4 as the primary family. |
-
-The following rules apply:
-
-- `spec.ipFamily` is immutable. To change the address families, delete the HostNetworkConfig and create a new one.
-- The webhook rejects a HostNetworkConfig that requests IPv6 (`ipv6` or `dual-ipv4-ipv6`) when the cluster is not dual-stack.
-- In **DHCP** mode, the node uses DHCPv4 and DHCPv6 according to `spec.ipFamily`. For `dual-ipv4-ipv6`, Harvester applies the IPv4 and IPv6 addresses together: if either lease fails, neither address is applied.
-- In **static** mode, use the `hostMultiFamilyIPs` field to specify an `ipv4` and an `ipv6` CIDR for each node. The `hostMultiFamilyIPs` field and the legacy `ips` field are mutually exclusive, and `ips` can only be used with `ipFamily: ipv4`.
-- For `ipv6` and `dual-ipv4-ipv6`, `hostMultiFamilyIPs` is required. For `dual-ipv4-ipv6`, every node must have both an `ipv4` and an `ipv6` address. For `ipv4` and `ipv6`, addresses of the other family are rejected.
-- The static addresses of each family must be in the same subnet, and no two nodes can have the same address.
-
-Example of a static dual-stack HostNetworkConfig:
-
-```yaml
-apiVersion: network.harvesterhci.io/v1beta1
-kind: HostNetworkConfig
-metadata:
-  name: cn1-vlan100-dual
-spec:
-  clusterNetwork: cn-1
-  mode: static
-  vlanID: 100
-  ipFamily: dual-ipv4-ipv6
-  hostMultiFamilyIPs:
-    node-1:
-      ipv4: 192.168.100.15/24
-      ipv6: 2001:db8:cbfe::2/64
-    node-2:
-      ipv4: 192.168.100.16/24
-      ipv6: 2001:db8:cbfe::3/64
-```
-
-Example of a DHCP dual-stack HostNetworkConfig:
-
-```yaml
-apiVersion: network.harvesterhci.io/v1beta1
-kind: HostNetworkConfig
-metadata:
-  name: cn1-vlan100-dhcp-dual
-spec:
-  clusterNetwork: cn-1
-  mode: dhcp
-  vlanID: 100
-  ipFamily: dual-ipv4-ipv6
-```
-
-The `status.nodeStatus.<node-name>.network` field reports the IPv4 and IPv6 addresses that are active on each node, whether they were configured statically or obtained from DHCP.
-
 ### Behavior Reference
 
 #### Adding a New Node to the Cluster
@@ -326,7 +262,7 @@ Example: Host networks on cluster networks `cn1` and `cn2` are both attached to 
 ### Limitations
 
 - Only tagged VLANs with a VLAN ID of 1–4094 are supported.
-- In v1.9 and earlier, only IPv4 addresses can be assigned to VLAN sub-interfaces. In v1.10.0 and later, IPv6 addresses can be assigned on [dual-stack clusters](#dual-stack-host-networks) (experimental).
+- Only IPv4 addresses can be assigned to VLAN sub-interfaces.
 - IP allocation must be performed via DHCP or manually specified static addresses and Integration with
   external IPAM systems is not supported.
 - Only one HostNetworkConfig can be designated as the underlay at a time. The webhook rejects
