@@ -24,7 +24,7 @@ Do not use dual-stack networking in production environments without thorough eva
 
 :::
 
-Harvester v1.10.0 introduces experimental support for **dual-stack IPv4-first** networking. In this mode, a cluster supports both IPv4 and IPv6 addresses at the same time, and IPv4 remains the primary (default) address family. IPv6 is the secondary family, and is used only where a component is explicitly configured and verified to use it.
+Harvester v1.10.0 introduces experimental support for **dual-stack IPv4-first** networking. In this mode, a cluster supports both IPv4 and IPv6 addresses at the same time, and IPv4 remains the primary (default) address family. IPv6 is the secondary family and is used only where a component is explicitly configured and verified to use it.
 
 IPv4-first dual-stack is the first step in a staged rollout of IPv6 support. The following modes are **not** supported:
 
