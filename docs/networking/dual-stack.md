@@ -49,7 +49,6 @@ Each surface that accepts IPv6 input is listed in the following table.
 | Installation | Dual-stack CIDRs for pods and services, dual-stack cluster DNS, and IPv4,IPv6 network type on each node | [Install a Dual-Stack Cluster](#install-a-dual-stack-cluster) |
 | Host networks | `ipFamily` of a `HostNetworkConfig` (`ipv4`, `ipv6`, or `dual-ipv4-ipv6`) | [Host Network Configuration](./hostnetworkconfig.md#dual-stack-host-networks) |
 | Storage, VM migration, and RWX networks | `rangeV6`, `rangeV6Start`, and `rangeV6End` in the `storage-network`, `vm-migration-network`, and `rwx-network` settings | [Dual-Stack Storage, VM Migration, and RWX Networks](#dual-stack-storage-vm-migration-and-rwx-networks) |
-| VM networks (Kube-OVN) | `netStack: dual_stack` and subnets with the `Dual` protocol | [Kube-OVN Operator](../advanced/addons/kubeovn-operator.md#enabling-dual-stack-networking) |
 | NTP servers | IPv6 addresses in the `ntp-servers` setting | [`ntp-servers`](../advanced/settings.md#ntp-servers) |
 
 ## Install a Dual-Stack Cluster
@@ -276,6 +275,7 @@ The following features do not support dual-stack in v1.10. Use them in IPv4-only
 | Load balancers | Planned for v1.11 | [harvester/harvester#10767](https://github.com/harvester/harvester/issues/10767) |
 | Harvester UI (IPv6 display and input) | Planned for v1.11 (partial UI support is not available in v1.10). Use `kubectl` or YAML to configure IPv6 fields. | [harvester/harvester#10770](https://github.com/harvester/harvester/issues/10770) |
 | RWX network filesystem for guest clusters (`networkfs-manager`) | Blocked by the RWX resiliency work and by Longhorn dual-stack support | [harvester/harvester#11473](https://github.com/harvester/harvester/issues/11473) |
+| Kube-OVN VM networks (`Dual` subnets) | Kube-OVN has been shown to run in dual-stack mode, but its behavior in that mode is not tested yet. See [Kube-OVN Operator](../advanced/addons/kubeovn-operator.md). | - |
 | Managed DHCP (`harvester-vm-dhcp-controller`) | Planned for a future release | [harvester/harvester#10768](https://github.com/harvester/harvester/issues/10768) |
 | Rancher node driver (guest cluster provisioning) | Planned for a future release | [harvester/harvester#10758](https://github.com/harvester/harvester/issues/10758) |
 | Dual-stack Rancher Manager Services | Blocked by upstream Rancher; planned once available | [harvester/harvester#11614](https://github.com/harvester/harvester/issues/11614) |

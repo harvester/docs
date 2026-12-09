@@ -16,6 +16,12 @@ _Available as of v1.6.0_
 
 :::
 
+:::note
+
+On a [dual-stack cluster](../../networking/dual-stack.md) (experimental), Kube-OVN has been shown to run in dual-stack mode. However, its behavior in that mode, including VM networks and subnets that use IPv6, has not been tested yet. Use Kube-OVN with IPv4 only in production until dual-stack support for the add-on is verified.
+
+:::
+
 [`kubeovn-operator`](https://github.com/harvester/kubeovn-operator) is used to manage the lifecycle of [Kube-OVN](https://github.com/kubeovn/kube-ovn) as a secondary CNI on underlying Harvester clusters.
 
 ## Feature Maturity
@@ -225,44 +231,6 @@ Ensure that the Kube-OVN IPv4 pod and service CIDR blocks do not overlap with th
 :::caution
 
 This `Configuration` object has been validated against Harvester installations. You can fine-tune the object by editing the `kubeovn-operator` add-on YAML, but exercise caution when making changes to the `configurationSpec` field.
-
-:::
-
-## Enabling Dual-Stack Networking
-
-_Available as of v1.10.0_
-
-:::note
-
-Dual-stack IPv4-first networking is an *experimental* feature. For information about feature maturity, see [Feature Labels](../../getting-started/document-conventions.md#feature-labels).
-
-:::
-
-By default, `kubeovn-operator` runs Kube-OVN in IPv4-only mode (`netStack: ipv4`), even on a dual-stack cluster. On a [dual-stack cluster](../../networking/dual-stack.md), you can configure the add-on so that VM networks can assign both IPv4 and IPv6 addresses to VM network interfaces.
-
-1. Edit the `kubeovn-operator` add-on (`addons.harvesterhci.io`, namespace `kube-system`), and set the following Helm values in `spec.valuesContent`:
-
-    ```yaml
-    configurationSpec:
-      networking:
-        netStack: dual_stack
-      dualStack:
-        joinCIDR: 100.64.0.0/16,fd00:100:64::/112
-        pingerExternalAddress: 1.1.1.1,2606:4700:4700::1111
-        pingerExternalDomain: google.com.
-        podCIDR: 10.54.0.0/16,fd00:10:16::/112
-        podGateway: 10.54.0.1,fd00:10:16::1
-        serviceCIDR: 10.55.0.0/16,fd00:10:96::/112
-    ```
-
-    The supported values for `netStack` are `ipv4` (default), `ipv6`, and `dual_stack`. Each `dualStack` field must contain an IPv4 value followed by an IPv6 value, separated by a comma. The values in the example are the defaults. The `configurationSpec.ipv6` fields are used only when `netStack` is `ipv6`.
-
-1. Create a VM network, and then create a subnet with the `Dual` protocol and a comma-separated `cidrBlock` that contains an IPv4 CIDR followed by an IPv6 CIDR (for example, `10.0.0.0/16,fd00::/112`). VMs attached to the network receive both IPv4 and IPv6 addresses from the Kube-OVN IPAM.
-
-:::note
-
-- The add-on cannot be disabled while VMs with IPv4 or IPv6 addresses are attached to the overlay network.
-- The Kube-OVN Services, including `kube-ovn-webhook`, use `ipFamilyPolicy: PreferDualStack` when the cluster is installed in dual-stack mode.
 
 :::
 
