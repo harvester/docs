@@ -77,7 +77,7 @@ Follow the instructions in [Underlay Configuration](./kubeovn-pureunderlay.md#un
 
     - **Subnet**: Subnet of the internal tenant network (for example, `subnetinternal`)
 
-    - **LAN IP**: An unused IP address in the subnet of the internal tenant network, other than the gateway IP address of the subnet (for example, `172.20.10.254` in `172.20.10.0/24`)
+    - **LAN IP**: An unused IP address in the subnet of the internal tenant network, other than the gateway IP address of the subnet (for example, `172.20.10.254` in `172.20.10.0/24`).
 
     ![](/img/v1.10/networking/vpc-nat-gw/natgw1.png)
 
