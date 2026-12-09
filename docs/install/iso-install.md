@@ -13,7 +13,7 @@ description: To get the Harvester ISO, download it from the Github releases. Dur
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/install/index"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/install/index"/>
 </head>
 
 Harvester ships as a bootable appliance image, you can install it directly on a bare metal server with the ISO image. To get the ISO image, download **💿 harvester-v1.x.x-amd64.iso** from the [Harvester releases](https://github.com/harvester/harvester/releases) page.
@@ -67,13 +67,34 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
 
 	![config-password.png](/img/v1.2/install/config-password.png)
 
-1. Choose the installation disk you want to install the Harvester cluster on and the data disk you want to store VM data on.
+1. Choose the installation disk and configure the Longhorn default disk.
 
-	![choose-installation-target-data-disk.png](/img/v1.2/install/choose-installation-target-data-disk.png)
+   ![Installation disk selection with Create default disk selected and the Data disk field visible](/img/v1.10/install/create-longhorn-default-disk.png)
 
-	- `Installation disk`: The disk to install the Harvester cluster on.
-	- `Data disk`: The disk to store VM data on. Choosing a separate disk to store VM data is recommended. Not applicable for witness nodes.
-	- `Persistent size`: If you only have one disk or use the same disk for both OS and VM data, you need to configure persistent partition size to store system packages and container images. The default and minimum persistent partition size is 150 GiB. You can specify a size like 200Gi or 153600Mi.
+   - **Installation disk**: The disk on which to install Harvester.
+   - **Longhorn default disk**: Select **Create default disk** (the default) to preserve the existing installation profile, or **Skip default disk** to configure storage after installation.
+   - **Data disk**: The disk on which to store VM data when you create a Longhorn default disk. Choosing a separate disk is recommended. This field is hidden for witness nodes and when you select **Skip default disk**.
+   - **Persistent size**: When you use the same disk for the OS and VM data, this field sets the size of the partition for system packages and container images. The default and minimum are 150 GiB. You can specify a size such as `200Gi` or `153600Mi`.
+
+   ### Longhorn default disk
+
+   :::important
+
+   For a fresh single-disk installation:
+
+   - **Skip default disk**: **180 GiB** minimum.
+   - **Create default disk** (default): **250 GiB** minimum.
+
+   :::
+
+   Skipping the Longhorn default disk is a fresh-install-only option. It does not remove Longhorn workloads or CRDs. Configure suitable storage before enabling features that require it. For more information, see [Third-Party Storage Support](../advanced/csidriver.md).
+
+   | Installation profile | Disk layout |
+   | --- | --- |
+   | **Create default disk** (default) | Harvester creates `HARV_LH_DEFAULT` on the installation disk, or formats the selected **Data disk**, for Longhorn storage. A single-disk installation requires at least 250 GiB. |
+   | **Skip default disk** | Harvester does not create or mount `HARV_LH_DEFAULT`, and does not use or format a **Data disk**. The remaining capacity on the installation disk is assigned to `COS_PERSISTENT`, which has a 150 GiB minimum. This profile requires at least 180 GiB. |
+
+   ![Installation disk selection with Skip default disk selected and the Data disk field hidden](/img/v1.10/install/skip-longhorn-default-disk.png)
 
 1. Configure the `HostName` of the node.
 

@@ -5,12 +5,18 @@ title: "Upgrade from v1.9.x to v1.10.x"
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/upgrade/v1-9-x-to-v1-10-x"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/upgrade/v1-9-x-to-v1-10-x"/>
 </head>
 
 ## General Information
 
 The **Upgrade** button on the **Dashboard** screen becomes selectable whenever a new Harvester version that you can upgrade to becomes available. For more information, see [Start an upgrade](./automatic.md#start-an-upgrade).
+
+### Upgrade repository StorageClass
+
+Starting with v1.10.0, new upgrade repositories use the StorageClass selected for the Upgrade or, when no class is selected, the Kubernetes default StorageClass. On clusters with a non-Longhorn default StorageClass, this fallback uses that class instead of Longhorn.
+
+This change does not repartition nodes, change existing Longhorn disks, or migrate existing data. Before upgrading, ensure that the selected or default StorageClass can provision an RWO `Filesystem` PVC that remains available while nodes drain. Raw `Block` volumes are unsupported for upgrade repositories in this release.
 
 ### Volume Size Validation for VM Images
 

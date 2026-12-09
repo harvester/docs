@@ -12,7 +12,7 @@ description: Harvester configuration file can be provided during manual or autom
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/install/harvester-configuration"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/install/harvester-configuration"/>
 </head>
 
 ## Configuration Example
@@ -658,6 +658,27 @@ When installing via PXE, use `/dev/disk/by-id/$id` or `/dev/disk/by-path/$path` 
 ```yaml
 install:
   data_disk: /dev/sdb
+```
+
+### `install.skipLonghornDefaultDisk`
+
+**Versions**: v1.10.0 and later
+
+**Definition**: Fresh-install-only setting that skips automatic creation of the Longhorn default disk.
+
+**Default value**: `false`
+
+**Supported values**: `true` or `false`
+
+When set to `true`, Harvester does not create or mount `HARV_LH_DEFAULT`. The remaining capacity on the installation disk is assigned to `COS_PERSISTENT`. Longhorn workloads and CRDs remain installed, but Harvester does not create `harvester-longhorn` or `vmstate-persistence`. The `data_disk` setting must be omitted; Harvester must not use or format that disk.
+
+This setting does not repartition existing nodes, change existing Longhorn disks, or convert an existing cluster. Configure a Longhorn or external CSI StorageClass after installation before using storage-dependent features. For more information, see [Third-Party Storage Support](../advanced/csidriver.md).
+
+**Example**:
+
+```yaml
+install:
+  skipLonghornDefaultDisk: true
 ```
 
 ### `install.debug`
