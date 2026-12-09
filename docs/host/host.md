@@ -24,6 +24,18 @@ Because Harvester is built on top of Kubernetes and uses etcd as its database, t
 Harvester reserves CPU resources for system-level operations on each node. For more information, see [Calculation of Shared CPU Pool](../vm/cpu-pinning.md#calculation-of-shared-cpu-pool). This is why the total cores shown on the CPU column is slightly less than the real CPU cores on each node.
 
 :::
+## Host IP Inconsistency Message on Dual-Stack Clusters
+
+On a [dual-stack cluster](../networking/dual-stack.md) (experimental), the host list may display the following message for every node:
+
+```
+Host IP is inconsistent, current IP: <IPv4 address>,<IPv6 address>, initial IP: <IPv4 address>
+```
+
+This message is a false positive, and is a known issue in v1.10 that is caused by a limitation of the Harvester UI. The UI compares the current host IP with the initial host IP as plain strings. On a dual-stack cluster, the current host IP contains both the IPv4 and the IPv6 address, while the initial host IP contains only the IPv4 address, so the values never match even though the IPv4 address of the node has not changed.
+
+If the IPv4 address in the message is the same as the initial IP, you can ignore the message. The issue is tracked in [harvester/harvester#10770](https://github.com/harvester/harvester/issues/10770).
+
 ## Node Maintenance
 
 Admin users can enable Maintenance Mode (select **⋮ > Enable Maintenance Mode**) to automatically evict all virtual machines from a node. This mode leverages [batch migration](../vm/live-migration.md#automatically-triggered-batch-migration) to move the [live-migratable virtual machines](../vm/live-migration.md#live-migratable-virtual-machines) to other nodes, which is useful when you need to reboot, upgrade firmware, or replace hardware components. At least two active nodes are required to use this feature.

@@ -47,7 +47,6 @@ Each surface that accepts IPv6 input is listed in the following table.
 | Area | What you can configure | Details |
 | --- | --- | --- |
 | Installation | Dual-stack CIDRs for pods and services, dual-stack cluster DNS, and IPv4,IPv6 network type on each node | [Install a Dual-Stack Cluster](#install-a-dual-stack-cluster) |
-| Host networks | `ipFamily` of a `HostNetworkConfig` (`ipv4`, `ipv6`, or `dual-ipv4-ipv6`) | [Host Network Configuration](./hostnetworkconfig.md#dual-stack-host-networks) |
 | Storage, VM migration, and RWX networks | `rangeV6`, `rangeV6Start`, and `rangeV6End` in the `storage-network`, `vm-migration-network`, and `rwx-network` settings | [Dual-Stack Storage, VM Migration, and RWX Networks](#dual-stack-storage-vm-migration-and-rwx-networks) |
 | NTP servers | IPv6 addresses in the `ntp-servers` setting | [`ntp-servers`](../advanced/settings.md#ntp-servers) |
 
@@ -284,6 +283,10 @@ The following features do not support dual-stack in v1.10. Use them in IPv4-only
 | Experimental add-ons | Planned for a future release | [harvester/harvester#12043](https://github.com/harvester/harvester/issues/12043) |
 
 IPv6-first and IPv6-only modes are also not supported. The IP family order is always IPv4-first.
+
+### Harvester UI
+
+- **Host IP inconsistency message**: The host list displays the message "Host IP is inconsistent" for every node on a dual-stack cluster, even though the IPv4 address of the node has not changed. This is a known UI limitation in v1.10. For more information, see [Host IP Inconsistency Message on Dual-Stack Clusters](../host/host.md#host-ip-inconsistency-message-on-dual-stack-clusters).
 
 ### Virtual Machines
 
