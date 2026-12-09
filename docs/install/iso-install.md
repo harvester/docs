@@ -123,7 +123,7 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
 
 	:::note
 
-	**Dual-stack (experimental)**: Use the **Network type** field to choose between **IPv4 only** (default) and **IPv4,IPv6 (dual-stack, IPv4-first)**. The network must provide IPv6 addresses through SLAAC or DHCPv6. The IPv6 address of the management interface is always assigned dynamically, even when you use a static IPv4 address. The installer displays a warning when you choose dual-stack. Press **Enter** again to confirm. You must choose the same network type on all nodes in the cluster. On the final confirmation screen, a dual-stack installation lists `ip_families` with the values `IPv4` and `IPv6`, together with the dual-stack `cluster_dns`, `cluster_pod_cidr`, and `cluster_service_cidr` values. For more information, see [Dual-Stack IPv4-First Networking](../networking/dual-stack.md).
+	**Dual-stack (experimental)**: Use the **Network type** field to choose between **IPv4 only** (default) and **IPv4,IPv6 (dual-stack, IPv4-first)**. The network must provide IPv6 addresses through SLAAC or DHCPv6. The IPv6 address of the management interface is always assigned dynamically, even when you use a static IPv4 address. When you choose dual-stack, the installer displays a warning; press **Enter** again to confirm. You must choose the same network type on all nodes in the cluster. On the final confirmation screen, a dual-stack installation lists `ip_families` with the values `IPv4` and `IPv6`, together with the dual-stack `cluster_dns`, `cluster_pod_cidr`, and `cluster_service_cidr` values. For more information, see [Dual-Stack IPv4-First Networking](../networking/dual-stack.md).
 
 	:::
 
