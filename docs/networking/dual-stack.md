@@ -48,6 +48,7 @@ Each surface that accepts IPv6 input is listed in the following table.
 | --- | --- | --- |
 | Installation | Dual-stack CIDRs for pods and services, dual-stack cluster DNS, and IPv4,IPv6 network type on each node | [Install a Dual-Stack Cluster](#install-a-dual-stack-cluster) |
 | Storage, VM migration, and RWX networks | `rangeV6`, `rangeV6Start`, and `rangeV6End` in the `storage-network`, `vm-migration-network`, and `rwx-network` settings | [Dual-Stack Storage, VM Migration, and RWX Networks](#dual-stack-storage-vm-migration-and-rwx-networks) |
+| Host networks (`HostNetworkConfig`) | `ipFamily` (`ipv4`, `ipv6`, `dual-ipv4-ipv6`), `hostMultiFamilyIPs` (IPv4 and IPv6 CIDRs) for static or DHCP VLAN sub-interfaces, and dual-stack underlay selection | [HostNetwork Configuration and Underlay Selection](./hostnetworkconfig.md) |
 | NTP servers | IPv6 addresses in the `ntp-servers` setting | [`ntp-servers`](../advanced/settings.md#ntp-servers) |
 
 ## Install a Dual-Stack Cluster
