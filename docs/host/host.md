@@ -187,6 +187,14 @@ Again, removing a control plane node in this situation is **not recommended** be
 
 This deletion process typically completes within one minute. If the UI status does not update automatically, refresh your browser to reload the cluster state.
 
+When the node is being deleted, Harvester disables scheduling on the corresponding Longhorn node. After the Kubernetes node is deleted, Longhorn removes the Longhorn node automatically. If replicas or engines remain on the Longhorn node (for example, because **step 3** was skipped), Longhorn rejects the removal. In this case, Harvester retries every 5 minutes until Longhorn cleans up the remaining replicas and engines. Once the Longhorn node is removed, you can add a host with the same name to the cluster without manually deleting the Longhorn node.
+
+To check if the Longhorn node was removed, run the following command:
+
+```
+kubectl -n longhorn-system get nodes.longhorn.io
+```
+
 :::important
 
 The process deletes cluster components and configurations without wiping local disks and bootloader partitions.
