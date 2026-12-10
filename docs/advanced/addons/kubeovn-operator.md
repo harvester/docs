@@ -16,6 +16,12 @@ _Available as of v1.6.0_
 
 :::
 
+:::note
+
+On a [dual-stack cluster](../../networking/dual-stack.md) (experimental), Kube-OVN has been shown to run in dual-stack mode. However, its behavior in that mode, including VM networks and subnets that use IPv6, has not been tested yet. Use Kube-OVN with IPv4 only in production until dual-stack support for the add-on is verified.
+
+:::
+
 [`kubeovn-operator`](https://github.com/harvester/kubeovn-operator) is used to manage the lifecycle of [Kube-OVN](https://github.com/kubeovn/kube-ovn) as a secondary CNI on underlying Harvester clusters.
 
 ## Feature Maturity

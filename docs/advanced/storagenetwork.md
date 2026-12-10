@@ -220,6 +220,12 @@ Harvester considers extra insignificant characters in a JSON string as a differe
 
 See [Change the MTU of a Network Configuration with an Attached Storage Network](../networking/clusternetwork.md#change-the-mtu-of-a-network-configuration-with-an-attached-storage-network).
 
+### Dual-Stack Storage Network
+
+_Available as of v1.10.0_
+
+On a dual-stack cluster, you can add an IPv6 range to this setting (experimental). The fields, rules, and examples are the same for the storage, VM migration, and RWX networks. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
+
 ### Post-Configuration Steps
 
 :::info important
