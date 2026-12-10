@@ -127,6 +127,10 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
 
 	:::
 
+	![Network type field with the IPv4,IPv6 (dual-stack, IPv4-first) option selected](/img/v1.10/install/dual-stack-network-type.png)
+
+	![Experimental warning that is displayed when dual-stack networking is selected](/img/v1.10/install/dual-stack-experimental-warning.png)
+
 1. (Optional) Configure the CIDRs for the cluster pods and services.
 
     If you want to use the default values, leave the fields blank.
@@ -148,6 +152,8 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
     - **Cluster DNS IP**: 172.22.0.10
 
     If you selected the dual-stack network type, the fields are pre-filled with IPv4,IPv6 values (`10.52.0.0/16,fd52::/56`, `10.53.0.0/16,fd53::/112`, and `10.53.0.10,fd53::a`). Enter an IPv4 value followed by an IPv6 value, separated by a comma. IPv6-first values are rejected.
+
+    ![Cluster network fields pre-filled with dual-stack values](/img/v1.10/install/dual-stack-cluster-network.png)
 
 1. (Optional) Configure the `DNS Servers`. Use commas as a delimiter to add more DNS servers. Leave it blank to use the default DNS server.
 

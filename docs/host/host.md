@@ -32,7 +32,7 @@ On a [dual-stack cluster](../networking/dual-stack.md) (experimental), the host 
 Host IP is inconsistent, current IP: <IPv4 address>,<IPv6 address>, initial IP: <IPv4 address>
 ```
 
-This message is a false positive, and is a known issue in v1.10 that is caused by a limitation of the Harvester UI. The UI compares the current host IP with the initial host IP as plain strings. On a dual-stack cluster, the current host IP contains both the IPv4 and the IPv6 address, while the initial host IP contains only the IPv4 address, so the values never match even though the IPv4 address of the node has not changed.
+This is a false positive and a known issue in v1.10 caused by a Harvester UI limitation. The UI compares the current and initial host IPs as plain strings rather than parsing IP addresses. On a dual-stack cluster, the current host IP includes both an IPv4 and an IPv6 address while the initial host IP has only the IPv4 address, causing a string mismatch even when the IPv4 address of the node has not changed.
 
 If the IPv4 address in the message is the same as the initial IP, you can ignore the message. The issue is tracked in [harvester/harvester#10770](https://github.com/harvester/harvester/issues/10770).
 

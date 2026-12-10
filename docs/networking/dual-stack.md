@@ -254,6 +254,12 @@ For guest operating systems that do not use Netplan, configure the same address 
 - Existing settings and resources are unchanged. The IPv6 fields (such as `rangeV6` and `ipFamily`) are optional, and are accepted only on dual-stack clusters.
 - In-place migration of an IPv4-only cluster to dual-stack is not supported.
 
+  :::warning
+
+  Do not change the IP family configuration of an existing cluster (for example, the `ipFamily` of existing resources, the IP families, or the cluster CIDRs), because this can break the system. To run a dual-stack cluster, you must configure dual-stack mode during the initial installation and ensure that all nodes share the same configuration.
+
+  :::
+
 ## Limitations
 
 The following limitations apply to dual-stack networking in Harvester v1.10.0.
@@ -274,7 +280,7 @@ The following features do not support dual-stack in v1.10. Use them in IPv4-only
 | Load balancers | Planned for v1.11 | [harvester/harvester#10767](https://github.com/harvester/harvester/issues/10767) |
 | Harvester UI (IPv6 display and input) | Planned for v1.11 (partial UI support is not available in v1.10). Use `kubectl` or YAML to configure IPv6 fields. | [harvester/harvester#10770](https://github.com/harvester/harvester/issues/10770) |
 | RWX network filesystem for guest clusters (`networkfs-manager`) | Blocked by the RWX resiliency work and by Longhorn dual-stack support | [harvester/harvester#11473](https://github.com/harvester/harvester/issues/11473) |
-| Kube-OVN VM networks (`Dual` subnets) | Kube-OVN has been shown to run in dual-stack mode, but its behavior in that mode is not tested yet. See [Kube-OVN Operator](../advanced/addons/kubeovn-operator.md). | - |
+| Kube-OVN VM networks (`Dual` subnets) | Kube-OVN has been shown to run in dual-stack mode, but its behavior in that mode is not tested yet. See [Kube-OVN Operator](../advanced/addons/kubeovn-operator.md). | [harvester/harvester#11415](https://github.com/harvester/harvester/issues/11415) |
 | Managed DHCP (`harvester-vm-dhcp-controller`) | Planned for a future release | [harvester/harvester#10768](https://github.com/harvester/harvester/issues/10768) |
 | Rancher node driver (guest cluster provisioning) | Planned for a future release | [harvester/harvester#10758](https://github.com/harvester/harvester/issues/10758) |
 | Dual-stack Rancher Manager Services | Blocked by upstream Rancher; planned once available | [harvester/harvester#11614](https://github.com/harvester/harvester/issues/11614) |
@@ -284,11 +290,10 @@ The following features do not support dual-stack in v1.10. Use them in IPv4-only
 
 IPv6-first and IPv6-only modes are also not supported. The IP family order is always IPv4-first.
 
-### Harvester UI
+### Other Limitations
 
+- **Dynamic IPv6 addressing only**: Static IPv6 configuration is not supported for the management interface of a node. In dual-stack mode, the IPv6 address is always assigned dynamically using SLAAC or DHCPv6, even when the IPv4 method is **static**. Only the IPv4 address can be configured statically. For more information, see [Management Interface Addressing](#management-interface-addressing).
 - **Host IP inconsistency message**: The host list displays the message "Host IP is inconsistent" for every node on a dual-stack cluster, even though the IPv4 address of the node has not changed. This is a known UI limitation in v1.10. For more information, see [Host IP Inconsistency Message on Dual-Stack Clusters](../host/host.md#host-ip-inconsistency-message-on-dual-stack-clusters).
-
-### Virtual Machines
-
 - **Masquerade binding on the management network**: The KubeVirt masquerade binding supports dual-stack, but unlike IPv4, the IPv6 address and default route are not configured automatically in the guest. You must configure them through cloud-init. For more information, see [Configure IPv6 on a VM That Uses the Management Network](#configure-ipv6-on-a-vm-that-uses-the-management-network).
+- **VMs on VM networks (bridge binding)**: Dual-stack behavior for VMs that are attached to VM networks with the bridge binding has not been tested yet. Harvester does not assign or manage IPv6 addresses on these networks. A VM can obtain an IPv6 address only from the external network (for example, through SLAAC or DHCPv6) or from a static configuration inside the guest, which depends on the guest operating system.
 - **Guest OS configuration**: Harvester does not configure IPv6 inside the guest operating system. Ensure that the guest is configured to request or accept IPv6 addresses.
