@@ -87,3 +87,18 @@ If you encounter persistent issues while using **harvester-seeder**, submit the 
 
 - Support bundle
 - Output of the command `kubectl get machine -n harvester-system -o yaml`
+
+## Known Issues
+
+### Deleting a Node
+
+If the node has **Out-of-band Access** enabled, disable it on that host before you remove the node: **Hosts > ⋮ > Edit Config > Out-of-band Access > Disable**.
+
+Removing a node does not remove the add-on's record of the physical machine. A node that is removed while out-of-band access is still enabled leaves two objects behind, all in the `harvester-system` namespace:
+
+| Object | API group | What it is |
+| - | - | - |
+| `Inventory` | `inventories.metal.harvesterhci.io` | The add-on's record of the machine, named after the node. |
+| `Machine` | `machines.bmc.tinkerbell.org` | The BMC object the add-on derives from that record. |
+
+Neither object has an owner reference to the node, so Kubernetes does not remove them either. Disabling out-of-band access on the host while the node is still in the cluster removes these objects.
