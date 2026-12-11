@@ -466,11 +466,11 @@ _Available as of v1.10.0_
 
 Prior to v1.10.0, Harvester would automatically allocate 1024 × 2 MiB hugepages if the Longhorn V2 Data Engine was enabled, and would deallocate those hugepages if the Longhorn V2 Data Engine was disabled.
 
-Starting with v1.10.0, the user is given full control over the number of 2MiB hugepages allocated on each node, in case hugepages are needed for workloads other than Longhorn. To allocate or deallocate hugepages:
+Starting with v1.10.0, you can configure the number of 2MiB hugepages allocated on each node for Longhorn and other workloads. When the Longhorn V2 Data Engine is enabled and uses hugepages, Harvester rejects allocations below the number required by Longhorn (1024 by default). To allocate or deallocate hugepages:
 
 1. Go to the **Hosts** screen.
 1. Locate the target node in the list, and then select **⋮ > Edit Config**.
-1. On the **Hugepages** tab, enter the required number of 2MiB hugepages in the **Static Hugepages** field.
+1. On the **Hugepages** tab, enter the required number of 2MiB hugepages in the **Number of 2Mi Persistent Hugepages** field under **Static Hugepages**.
 1. Click **Save**.
 
 :::caution
