@@ -513,7 +513,7 @@ On control plane nodes, the restart of RKE2 may briefly result in the Kubernetes
 
 :::
 
-If the the Longhorn V2 Data Engine is enabled, Harvester will automatically increase the static hugepage allocation if necessary on each node to the amount required by Longhorn (1024 by default). If you enable the Longhorn V2 Data Engine and also require static hugepages for other workloads, be sure to set the allocation so that it's sufficient for both Longhorn _and_ your other workloads.
+If the Longhorn V2 Data Engine is enabled, Harvester will automatically increase the static hugepage allocation if necessary on each node to the amount required by Longhorn (1024 by default). If you enable the Longhorn V2 Data Engine and also require static hugepages for other workloads, be sure to set the allocation so that it's sufficient for both Longhorn _and_ your other workloads.
 
 If the longhorn V2 Data Engine is disabled, Harvester will _not_ automatically decrease any current static hugepage allocation.
 
