@@ -22,9 +22,9 @@ Decommissioning a node is a staged administrative procedure that must be execute
 1. [Check cluster topology, quorum, and external automation](#1-check-if-the-node-can-be-removed-from-the-cluster): Verify node/machine alignment, confirm quorum requirements, pause external Rancher/Terraform provisioning, and disable the VM Auto Balance add-on.
 2. [Verify initial volume health](#2-verify-initial-volume-health): Confirm that all storage volumes across the cluster are healthy before starting any workload migration.
 3. [Manage non-migratable VMs and bare-metal workloads](#3-manage-non-migratable-virtual-machines-and-bare-metal-workloads): Back up, migrate, or manually stop non-migratable VMs (LVM storage, host devices), and gracefully reschedule any bare-metal container or GPU workloads.
-4. [Evict workloads from the target node](#4-evict-workloads-from-the-node-to-be-removed): Enable Maintenance Mode to live-migrate running virtual machines to surviving nodes.
+4. [Evict workloads from the target node](#4-evict-workloads-from-the-target-node): Enable Maintenance Mode to live-migrate running virtual machines to surviving nodes.
 5. [Verify volume health after workload migration](#5-verify-volume-health-after-workload-migration): Confirm that all storage volumes have stabilized and re-attached healthily following workload live migration.
-6. [Evict storage replicas from the target node](#6-evict-storage-replicas-from-the-node-to-be-removed): With workloads safely moved and volumes healthy, disable Longhorn node scheduling and evict all volume replicas to surviving nodes.
+6. [Evict storage replicas from the target node](#6-evict-storage-replicas-from-the-target-node): With workloads safely moved and volumes healthy, disable Longhorn node scheduling and evict all volume replicas to surviving nodes.
 7. [Verify post-maintenance cluster health](#7-verify-post-maintenance-cluster-health): Confirm cluster stability, storage synchronization, and resource headroom at the Stop/Go verification gate.
 8. [Transfer etcd leadership and delete RKE2 services](#8-transfer-etcd-leadership-and-delete-rke2-services): For control plane nodes, proactively transferring active etcd leadership is recommended to avoid election timeouts; then run the uninstallation script and shut down the machine.
 9. [Remove the node and clean up resources](#9-remove-the-node): Delete the node object from the cluster, clean up lingering custom resources, re-evaluate cluster add-ons, and proceed to [drive sanitization](#post-removal-disk-cleanup).
@@ -78,7 +78,7 @@ You can safely remove a node depending on the cluster topology, node roles, and 
   You must add a new node to the cluster before removing a control plane node. This ensures that the cluster retains at least three control plane nodes and that a quorum can be maintained if a node fails.
 
 - **Two control plane nodes and no worker nodes**:
-  Removing a control plane node in this situation is not recommended because etcd requires a strict majority (`floor(N/2) + 1`) to maintain quorum. Failure or removal of a control plane node in an even-numbered control plane topology risks losing etcd quorum and shutting the cluster down.
+  You must add a healthy replacement control plane node before removing either control plane node. An etcd cluster with two voting members requires both members to maintain quorum (`floor(2/2) + 1 = 2`). If you stop or uninstall one member, etcd immediately loses quorum and the remaining API server cannot process or commit the subsequent node deletion.
 
 - **Clusters with a witness node (two management nodes and one witness node)**:
   Decommissioning either management node or the witness node in this topology is not recommended because the witness node only provides an etcd quorum vote and cannot host workloads or storage replicas. Removing any node from this topology breaks high availability. For more information, see [Witness Node](../advanced/witness.md).
@@ -109,7 +109,8 @@ To ensure a deterministic maintenance window without scheduling interference fro
   If your Harvester cluster is integrated with Rancher or hosts downstream guest Kubernetes clusters via the Harvester node driver:
   - Temporarily pause provisioning new guest clusters.
   - Do not trigger guest cluster upgrades or scale node pools while a Harvester host is being decommissioned.
-  - Unexpected guest cluster VM creation during a node drain can cause scheduling race conditions or sudden resource saturation on surviving nodes.
+
+  Unexpected guest cluster VM creation during a node drain can cause scheduling race conditions or sudden resource saturation on surviving nodes.
 - **Pause CI/CD Pipelines and Infrastructure-as-Code:**
   Temporarily pause automated CI/CD pipelines and Terraform deployments ([Terraform Provider Harvester](../terraform/terraform-provider.md)) that create, modify, or scale virtual machines in the cluster.
 
@@ -144,9 +145,9 @@ Before evicting the host, identify and prepare any workloads that cannot be live
 
 Check if there are any [non-migratable virtual machines](../vm/live-migration.md#non-migratable-virtual-machines) on the target node. These workloads will block Maintenance Mode if not managed beforehand:
 
-- **LVM local storage:** Virtual machines using node-local LVM volumes cannot live-migrate. Because LVM volumes are physically bound to host storage and do not replicate across nodes, you must back up these virtual machines to an external target using [VM Backup and Restore](../vm/backup-restore.md) or clone them to surviving nodes before deleting the original VMs and local PVCs.
+- **LVM local storage:** Virtual machines using node-local LVM volumes cannot live-migrate. Because LVM volumes are physically bound to host storage and do not replicate across nodes, you must create a verified external backup using [VM Backup and Restore](../vm/backup-restore.md) or explicitly restore/copy the workloads into PVCs provisioned on surviving nodes with surviving-host StorageClasses before deleting the original VMs and local PVCs. Simply cloning a VM without modifying its storage configuration preserves its node-specific StorageClass, leaving the cloned volume dependent on the decommissioning host.
 - **Physical host devices:** Virtual machines assigned physical host devices—such as PCI passthrough devices (`PCIDevice`), vGPU profiles (`VGPUDevice`), or USB devices (`USBDevice`) bound to the target node—cannot live-migrate and will block Maintenance Mode.
-- **Node-specific scheduling:** Virtual machines with explicit `nodeSelector` or node affinity rules targeting the removed host.
+- **Node-specific scheduling:** Virtual machines with explicit `nodeSelector` or node affinity rules targeting the removed host cannot be rescheduled onto other nodes without configuration changes.
 
 :::tip
 - Create a backup or snapshot for each non-migratable virtual machine.
@@ -156,7 +157,7 @@ Check if there are any [non-migratable virtual machines](../vm/live-migration.md
 
 ### Bare-Metal Container and GPU Workloads
 
-If you deployed container workloads directly on Harvester cluster nodes using the [Rancher Bare-Metal Workloads feature](../rancher/baremetal-workloads.md) or third-party operators (such as the NVIDIA GPU Operator):
+If you deployed container workloads directly on Harvester cluster nodes using the [Rancher Bare-Metal Workloads feature](../rancher/baremetal-workloads.md) or third-party operators (such as the NVIDIA GPU Operator), review the following considerations before draining the host:
 
 - **No live-migration support:** Unlike virtual machines, container pods do not support live migration. When Maintenance Mode drains the node, container pods are terminated and rescheduled onto surviving nodes.
 - **Inspect active container workloads:**
@@ -187,18 +188,12 @@ All workloads have been successfully evicted if the node state is **Maintenance*
 
 ![node-maintain-completed](/img/v1.10/host/node-maintain-completed.png)
 
-:::info important
-In a two-node cluster (one control plane node and one worker node), Harvester does not allow enabling Maintenance Mode via the UI. You can manually drain the worker node using the following command:
-
-```bash
-kubectl drain <node_name> --force --ignore-daemonsets --delete-emptydir-data --pod-selector='app!=csi-attacher,app!=csi-provisioner'
-```
-
-Removing a control plane node in a two-node cluster is **not recommended** because etcd data is not replicated. Failure of a single node can cause etcd to lose its quorum and shut the cluster down.
+:::info Two-node cluster considerations
+In a two-node cluster (one control plane node and one worker node), the worker node can be placed into Maintenance Mode normally via the UI or `kubectl`. However, the single control plane node cannot be removed or placed into Maintenance Mode, as removing the sole control plane node destroys the API server and breaks the cluster.
 :::
 
 :::tip Canceling Maintenance Mode
-If you need to cancel the eviction or abort the decommissioning process before running the uninstallation script, you can disable Maintenance Mode at any time by selecting **⋮ > Disable Maintenance Mode** on the **Hosts** screen.
+If you need to cancel the eviction or abort the decommissioning process before running the uninstallation script, wait for the node draining process to reach **Completed** or **Error** (or **Evacuating**) state. Harvester does not permit disabling Maintenance Mode while draining is actively in progress. Once draining has completed or encountered an error, you can disable Maintenance Mode by selecting **⋮ > Disable Maintenance Mode** on the **Hosts** screen.
 :::
 
 ## 5. Verify volume health after workload migration
@@ -206,8 +201,11 @@ If you need to cancel the eviction or abort the decommissioning process before r
 During VM live migration, virtual machine volume engines detach from the target host and re-attach onto surviving hosts. Before proceeding to replica eviction, verify that the storage layer has settled:
 
 1. In the [embedded Longhorn UI](../troubleshooting/harvester.md#access-embedded-rancher-and-longhorn-dashboards), return to the **Volume** screen.
-2. Confirm that all volumes have successfully re-attached and returned to the **Healthy** state.
-3. If any volume temporarily entered a **Degraded** or syncing state during workload migration, wait for its replicas to fully synchronize before proceeding to evict replicas from the target host.
+2. Confirm that all volumes belonging to running, migrated virtual machines have successfully re-attached on surviving nodes and returned to the **Healthy** state.
+   - If any volume temporarily entered a **Degraded** or syncing state during workload migration, wait for its replicas to fully synchronize before proceeding to evict replicas from the target host.
+3. For stopped virtual machines (such as non-migratable VMs stopped in Step 3):
+   - Confirm that their volume state is **Detached**. Detached Longhorn volumes do not run an active volume engine and normally report **Unknown** robustness; do not expect them to report `Healthy` until attached to an active workload.
+   - Full evacuation of their replicas from the target host onto surviving nodes is verified after replica eviction in Step 6.
 
 ## 6. Evict storage replicas from the target node
 
@@ -215,7 +213,7 @@ Once virtual machines are no longer running on the target host and volume health
 
 ### Longhorn Distributed Storage
 
-Longhorn volumes support online replica eviction to surviving nodes without competing with active VM disk I/O:
+Longhorn volumes support online replica eviction to surviving nodes while virtual machines continue running. However, because active VMs continue writing to existing replicas until they are evicted, and replica rebuilds generate storage I/O and network traffic across surviving nodes, operators should account for this overhead during eviction:
 
 1. In the [embedded Longhorn UI](../troubleshooting/harvester.md#access-embedded-rancher-and-longhorn-dashboards), go to the **Node** screen.
 
@@ -228,7 +226,7 @@ Longhorn volumes support online replica eviction to surviving nodes without comp
 
 4. Click **Save**.
 
-5. Go back to the **Node** screen and verify that the **Replicas** value for the node to be removed is **0**.
+5. Go back to the **Node** screen and verify that the **Replicas** value for the node to be removed is **0**. This confirms that all volume replicas—including those belonging to detached volumes—have been completely evacuated onto surviving nodes.
 
 6. Verify that `allowScheduling` is set to `false` on the Longhorn node object:
 
@@ -247,7 +245,7 @@ Eviction cannot be completed if the remaining nodes cannot accept replicas from 
 The **harvester-csi-driver-lvm** add-on provisions node-local volumes directly on host volume groups. These volumes **do not have replicas** on other nodes and cannot be evicted by Longhorn:
 
 :::warning Critical Data Protection for Local Storage
-Node-local LVM volumes are physically tied to the target host's disks. If you delete the node without migrating or backing up these volumes, **the data on those local volumes will be permanently lost**. Verify that all local LVM PVCs on the node were backed up or cloned in Step 3 before proceeding.
+Node-local LVM volumes are physically tied to the target host's disks. If you delete the node without migrating or backing up these volumes, **the data on those local volumes will be permanently lost**. Verify that all local LVM PVCs on the target node have a verified external backup (or were copied into PVCs provisioned on surviving nodes with surviving-node StorageClasses) before proceeding.
 :::
 
 ### Third-Party CSI Storage
@@ -584,7 +582,7 @@ If you later re-add a host to the cluster using the same node name while this st
 
 #### Cause
 
-The Longhorn admission webhook prevents node resource deletion while `allowScheduling` is set to `true`, even if the underlying Kubernetes node has been deleted and no replicas or engines are running on it. This occurs if Step 6 (Evict storage replicas and disable node scheduling) was skipped or if node scheduling was not disabled before uninstallation.
+The Longhorn admission webhook prevents node resource deletion while `allowScheduling` is set to `true`, even if the underlying Kubernetes node has been deleted and no replicas or engines are running on it. This occurs if [Step 6 (Evict storage replicas from the target node)](#6-evict-storage-replicas-from-the-target-node) was skipped or if node scheduling was not disabled before uninstallation.
 
 #### Workaround
 
