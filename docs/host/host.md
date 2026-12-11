@@ -434,13 +434,13 @@ You can view information about the current hugepages allocation for each node.
 1. On the Harvester UI, go to the **Hosts** screen.
 1. Click the target node, then select the **Hugepages** tab.
 
-The information on the **Hugepages** tab is divided into two sections:
+The information on the **Hugepages** tab is divided into three sections:
 
 - **Meminfo**: Shows the total amount of memory in use for anonymous (transparent) hugepages, the default hugepage size, and details about persistent (static) hugepages.
 
     The **Anonymous Hugepages (bytes)** field typically shows a large value, reflecting RAM automatically utilized by the kernel for transparent hugepages.
 
-    Conversely, the **Total Hugepages** field, which represents statically allocated hugepages, typically remains at `0`. However, if the Longhorn V2 Data Engine is enabled, this value changes to `1024`.
+    Conversely, the **Total Hugepages** field, which represents statically allocated hugepages, typically remains at `0`. You will only see a non-zero value here if the user has specifically allocated static hugepages, or if the Longhorn V2 Data Engine is enabled.
 
 - **Transparent Hugepages**: Shows the current transparent hugepage settings.
 
@@ -451,9 +451,71 @@ The information on the **Hugepages** tab is divided into two sections:
     - Defragmentation: `Always`, `Defer`, `Defer+Madvise`, `Madvise`, `Never` (Default value: `Madvise`)
     
     You can modify these settings for each node by selecting **⋮ > Edit Config** and then clicking the **Hugepages** tab.
-    
+
     For more information about the options, see [Transparent Hugepage Support](https://docs.kernel.org/admin-guide/mm/transhuge.html) in the Linux kernel documentation.
 
+- **Static Hugepages**: Shows the current requested number of 2MiB persistent hugepages.
+
+    You can modify this setting for each node by selecting **⋮ > Edit Config** and then clicking the **Hugepages** tab.
+    
+    For more information see [HugeTLB Pages](https://docs.kernel.org/admin-guide/mm/hugetlbpage.html) in the Linux kernel documentation.
+
+### Allocating and Deallocating Static Hugepages
+
+_Available as of v1.10.0_
+
+Prior to v1.10.0, Harvester would automatically allocate 1024 × 2 MiB hugepages if the Longhorn V2 Data Engine was enabled, and would deallocate those hugepages if the Longhorn V2 Data Engine was disabled.
+
+Starting with v1.10.0, you can configure the number of 2MiB hugepages allocated on each node for Longhorn and other workloads. When the Longhorn V2 Data Engine is enabled and uses hugepages, Harvester rejects allocations below the number required by Longhorn (1024 by default). To allocate or deallocate hugepages:
+
+1. Go to the **Hosts** screen.
+1. Locate the target node in the list, and then select **⋮ > Edit Config**.
+1. On the **Hugepages** tab, enter the required number of 2MiB hugepages in the **Number of 2Mi Persistent Hugepages** field under **Static Hugepages**.
+1. Click **Save**.
+
+:::caution
+
+Don't set the static hugpage allocation so high that the system will be starved of memory for regular 4K pages, or it may become unresponsive.
+
+:::
+
+When a new static hugepage allocation is set, Harvester will first save the requested allocation to ensure it's applied at the next system boot. Harvester will then attempt to adjust the current runtime static hugepage allocation. If a particularly large allocation was requested, or if system memory is too fragemented, this allocation may not succeed immediately. In this case, allocation will automatically be re-attempted at 30 second intervals. If the runtime allocation never succeeds due to memory fragmention the system will need to be rebooted for the allocation to be applied.
+
+To check the current static hugepage allocation:
+
+1. On the Harvester UI, go to the **Hosts** screen.
+1. Click the target node, then select the **Hugepages** tab.
+1. Compare **Total Hugepages** in the **Meminfo** section to the requested allocation in the **Static Hugepages** section.
+
+Once the target hugepage allocation is reached, RKE2 will automatically be restarted on the affected node. This ensures the allocation is reflected in the Kubernetes `Node` object, for example an allocation of 1024 × 2 MiB hugepages results in the following:
+
+```
+# kubectl get nodes -A -o yaml
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: Node
+  metadata:
+    ...
+    name: node1
+  spec:
+    ...
+  status:
+    capacity:
+      ...
+      hugepages-2Mi: "2Gi"
+      ...
+```
+
+:::info important
+
+On control plane nodes, the restart of RKE2 may briefly result in the Kubernetes API server becoming unavailable. This means that (for example) calls to validating webhooks at that time may fail with a connection refused error, and active log tailing with `kubectl logs -f` will terminate. The RKE2 restart will _not_ however affect running virtual machine workloads.
+
+:::
+
+If the Longhorn V2 Data Engine is enabled, Harvester will automatically increase the static hugepage allocation if necessary on each node to the amount required by Longhorn (1024 by default). If you enable the Longhorn V2 Data Engine and also require static hugepages for other workloads, be sure to set the allocation so that it's sufficient for both Longhorn _and_ your other workloads.
+
+If the longhorn V2 Data Engine is disabled, Harvester will _not_ automatically decrease any current static hugepage allocation.
 
 ## Ksmtuned Mode
 

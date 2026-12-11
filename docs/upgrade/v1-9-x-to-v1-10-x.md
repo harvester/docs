@@ -76,3 +76,7 @@ The upgrade remains blocked until the live migration succeeds or the virtual mac
 :::
 
 To have Harvester shut down these virtual machines instead, set the `shutdownVMOnMigrationFailure` field of the [`upgrade-config`](../advanced/settings.md#upgrade-config) setting to `true` before starting the upgrade. The virtual machines remain stopped after the upgrade, and you must start them manually. For more information, see [Keeping the Automatic Shutdown Behavior](./automatic.md#keeping-the-automatic-shutdown-behavior).
+
+### Static Hugepage Allocation
+
+Starting with v1.10.0, Harvester now provides the ability for users to allocate 2MiB static hugepages on a per-node basis. If you are currently configuring 2MiB hugepage allocations via sysctl or CloudInit CRs, these customizations should be removed, and the allocation should instead be set using Harvester's Host configuration. For more information see [Allocating and Deallocating Static Hugepages](../host/host.md#allocating-and-deallocating-static-hugepages).
