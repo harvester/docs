@@ -23,7 +23,7 @@ The Longhorn V2 Data Engine is a **Technical Preview** feature. Explore the feat
 Every node with an active Longhorn V2 Data Engine requires the following dedicated resources:
 
 - 2 CPU cores for use by the Longhorn instance-manager pod
-- 2 GiB RAM (allocated as 1024 × 2 MiB huge pages)
+- 2 GiB RAM (allocated as 1024 × 2 MiB hugepages)
 - At least one local NVMe disk for data storage
 
 ## Limitations
@@ -42,7 +42,7 @@ The Longhorn V2 Data Engine is only available for newly created volumes and imag
 
 1. Set `longhorn-v2-data-engine-enabled` to `true`.
 
-  Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine, and attempts to allocate 1024 × 2 MiB-sized huge pages (for example, 2 GiB of RAM) on all nodes. 
+  Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine, and attempts to allocate 1024 × 2 MiB-sized hugepages (for example, 2 GiB of RAM) on all nodes.
 
   Changing this setting automatically restarts RKE2 on all nodes but does not affect running virtual machine workloads.
 
