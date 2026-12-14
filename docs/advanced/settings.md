@@ -438,11 +438,11 @@ debug
 
 **Definition**: Setting that enables and disables the Longhorn V2 Data Engine.
 
-When set to `true`, Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine, and attempts to allocate 1024 × 2 MiB-sized hugepages (for example, 2 GiB of RAM) on all nodes.
+When this setting is set to `true`, Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine and attempts to allocate 1024 × 2 MiB hugepages (totaling 2 GiB of RAM) on all nodes.
 
 When the hugepage allocation changes, RKE2 automatically restarts on each affected node after the requested allocation is reached. This does not affect running virtual machine workloads.
 
-Starting with v1.10.0, once the Longhorn V2 Data Engine has been enabled, subsequently disabling it will not automatically deallocate hugepages. This must be done manually if required. For more information see [Allocating and Deallocating Static Hugepages](../host/host.md#allocating-and-deallocating-static-hugepages).
+Starting with v1.10.0, disabling a previously enabled Longhorn V2 Data Engine does not automatically deallocate hugepages. Hugepages must be deallocated manually if required. For more information, see [Allocating and Deallocating Static Hugepages](../host/host.md#allocating-and-deallocating-static-hugepages).
 
 :::tip
 
