@@ -50,6 +50,8 @@ Each surface that accepts IPv6 input is listed in the following table.
 | Storage, VM migration, and RWX networks | `rangeV6`, `rangeV6Start`, and `rangeV6End` in the `storage-network`, `vm-migration-network`, and `rwx-network` settings | [Dual-Stack Storage, VM Migration, and RWX Networks](#dual-stack-storage-vm-migration-and-rwx-networks) |
 | Host networks (`HostNetworkConfig`) | `ipFamily` (`ipv4`, `ipv6`, `dual-ipv4-ipv6`), `hostMultiFamilyIPs` (IPv4 and IPv6 CIDRs) for static or DHCP VLAN sub-interfaces, and dual-stack underlay selection | [HostNetwork Configuration and Underlay Selection](./hostnetworkconfig.md) |
 | NTP servers | IPv6 addresses in the `ntp-servers` setting | [`ntp-servers`](../advanced/settings.md#ntp-servers) |
+| VM networks (bridge binding) | IPv6 addresses in the guest from an external DHCPv6 server, or static IPv6 addresses through cloud-init network data | [VM Networks](#vm-networks) |
+| Kube-OVN overlay networks | IPv6 overlay subnets for VMs, and IPv4 or IPv6 underlay connectivity | [Kube-OVN Overlay Networks](#kube-ovn-overlay-networks) |
 
 ## Install a Dual-Stack Cluster
 
@@ -248,6 +250,29 @@ For guest operating systems that do not use Netplan, configure the same address 
 
 :::
 
+## IPv6 on VM Networks and Kube-OVN Overlay Networks
+
+### VM Networks
+
+VMs that are attached to VM networks (bridge binding) work as expected on a dual-stack cluster, and the guest operating system receives both an IPv4 and an IPv6 address. Harvester does not assign or manage IPv6 addresses on these networks, so the IPv6 address must come from one of the following sources:
+
+- **DHCP mode**: An external DHCPv6 server on the VM network.
+- **Static mode**: A static IPv6 address that you provide through the cloud-init network data of the VM.
+
+### Kube-OVN Overlay Networks
+
+VMs that are attached to [Kube-OVN](../advanced/addons/kubeovn-operator.md) overlay networks can use IPv6 subnets.
+
+- **IPv6 overlay subnets**: VM connectivity on IPv6 overlay subnets does not depend on dual-stack support of the cluster. To allow VMs to obtain an IPv6 address, set `enableIPv6RA: true` on the IPv6 subnet.
+- **IPv6 underlay**: Dual-stack support enables IPv6 underlay connectivity for Kube-OVN networks. For information about selecting a dual-stack underlay, see [HostNetwork Configuration and Underlay Selection](./hostnetworkconfig.md).
+- **Underlay transit**: VM workloads on both IPv4 and IPv6 overlay subnets can transit over either an IPv4 or an IPv6 underlay.
+
+:::note
+
+Basic VM connectivity on IPv6 overlay subnets is supported. Advanced Kube-OVN features that use IPv6 (for example, VPC NAT gateways, VPC egress gateways, EIPs, VPC peering, and BGP) are still experimental.
+
+:::
+
 ## Upgrades
 
 - Clusters that were installed in IPv4-only mode remain IPv4-only after the upgrade. Dual-stack is not enabled automatically.
@@ -281,7 +306,6 @@ The following features do not support dual-stack in v1.10. Use them in IPv4-only
 | Load balancers | Planned for v1.11 | [harvester/harvester#10767](https://github.com/harvester/harvester/issues/10767) |
 | Harvester UI (IPv6 display and input) | Planned for v1.11 (partial UI support is not available in v1.10). Use `kubectl` or YAML to configure IPv6 fields. | [harvester/harvester#10770](https://github.com/harvester/harvester/issues/10770) |
 | RWX network filesystem for guest clusters (`networkfs-manager`) | Blocked by the RWX resiliency work and by Longhorn dual-stack support | [harvester/harvester#11473](https://github.com/harvester/harvester/issues/11473) |
-| Kube-OVN VM networks (`Dual` subnets) | Kube-OVN has been shown to run in dual-stack mode, but its behavior in that mode is not tested yet. See [Kube-OVN Operator](../advanced/addons/kubeovn-operator.md). | [harvester/harvester#11415](https://github.com/harvester/harvester/issues/11415) |
 | Managed DHCP (`harvester-vm-dhcp-controller`) | Planned for a future release | [harvester/harvester#10768](https://github.com/harvester/harvester/issues/10768) |
 | Rancher node driver (guest cluster provisioning) | Planned for a future release | [harvester/harvester#10758](https://github.com/harvester/harvester/issues/10758) |
 | Dual-stack Rancher Manager Services | Blocked by upstream Rancher; planned once available | [harvester/harvester#11614](https://github.com/harvester/harvester/issues/11614) |
@@ -296,5 +320,6 @@ IPv6-first and IPv6-only modes are also not supported. The IP family order is al
 - **Dynamic IPv6 addressing only**: Static IPv6 configuration is not supported for the management interface of a node. In dual-stack mode, the IPv6 address is always assigned dynamically using SLAAC or DHCPv6, even when the IPv4 method is **static**. Only the IPv4 address can be configured statically. For more information, see [Management Interface Addressing](#management-interface-addressing).
 - **Host IP inconsistency message**: The host list displays the message "Host IP is inconsistent" for every node on a dual-stack cluster, even though the IPv4 address of the node has not changed. This is a known UI limitation in v1.10. For more information, see [Host IP Inconsistency Message on Dual-Stack Clusters](../host/host.md#host-ip-inconsistency-message-on-dual-stack-clusters).
 - **Masquerade binding on the management network**: The KubeVirt masquerade binding supports dual-stack, but unlike IPv4, the IPv6 address and default route are not configured automatically in the guest. You must configure them through cloud-init. For more information, see [Configure IPv6 on a VM That Uses the Management Network](#configure-ipv6-on-a-vm-that-uses-the-management-network).
-- **VMs on VM networks (bridge binding)**: Dual-stack behavior for VMs that are attached to VM networks with the bridge binding has not been tested yet. Harvester does not assign or manage IPv6 addresses on these networks. A VM can obtain an IPv6 address only from the external network (for example, through SLAAC or DHCPv6) or from a static configuration inside the guest, which depends on the guest operating system.
+- **IPv6 on VM networks (bridge binding)**: Harvester does not assign or manage IPv6 addresses on VM networks. The IPv6 address must come from an external DHCPv6 server or from static cloud-init network data. For more information, see [VM Networks](#vm-networks).
+- **Advanced Kube-OVN features over IPv6**: Advanced Kube-OVN features that use IPv6 are experimental. For more information, see [Kube-OVN Overlay Networks](#kube-ovn-overlay-networks).
 - **Guest OS configuration**: Harvester does not configure IPv6 inside the guest operating system. Ensure that the guest is configured to request or accept IPv6 addresses.
