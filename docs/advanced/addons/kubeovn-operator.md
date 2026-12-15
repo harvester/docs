@@ -16,17 +16,11 @@ _Available as of v1.6.0_
 
 :::
 
-:::note
-
-On a [dual-stack cluster](../../networking/dual-stack.md) (experimental), Kube-OVN has been shown to run in dual-stack mode. However, its behavior in that mode, including VM networks and subnets that use IPv6, has not been tested yet. Use Kube-OVN with IPv4 only in production until dual-stack support for the add-on is verified.
-
-:::
-
 [`kubeovn-operator`](https://github.com/harvester/kubeovn-operator) is used to manage the lifecycle of [Kube-OVN](https://github.com/kubeovn/kube-ovn) as a secondary CNI on underlying Harvester clusters.
 
 ## Feature Maturity
 
-The following table lists the maturity of Kube-OVN features in Harvester v1.9.
+The following table lists the maturity of Kube-OVN features in Harvester v1.10.
 
 | Category | Feature | Status |
 | --- | --- | --- |
@@ -39,10 +33,15 @@ The following table lists the maturity of Kube-OVN features in Harvester v1.9.
 | Core networking | VM-to-VM L2 and L3 connectivity | GA |
 | Core networking | Pure underlay networking (non-VXLAN) | GA |
 | Core networking | Non-management cluster network as underlay | GA |
+| Core networking | IPv6 for overlay networks | GA |
+| Core networking | IPv6 for underlay networks | GA |
+| Core networking | IPv6 for advanced features | Experimental |
 | External connectivity | Default VPC | GA |
 | External connectivity | Custom VPC NAT gateway (EIP, SNAT, DNAT) | GA |
 | External connectivity | External access from overlay VMs | GA |
 | External connectivity | Inbound access to overlay VMs | GA |
+| External connectivity | VPC egress gateway | GA |
+| External connectivity | BGP | GA |
 | VM integration | VM creation on overlay networks | GA |
 | VM integration | VM creation on underlay networks | GA |
 | VM integration | Live migration | GA |
