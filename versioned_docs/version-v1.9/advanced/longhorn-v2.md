@@ -36,7 +36,7 @@ The Longhorn V2 Data Engine currently does not support the following operations:
 
 - Harvester does not support VM backups if any volume uses Longhorn V2. VM backups remain supported for virtual machines that use only Longhorn V1 volumes. For more information, see [VM Backup & Restore](../vm/backup-restore.md#vm-backup--restore).
 
-- Harvester cannot upgrade the Longhorn V2 instance manager on a node while V2 volumes are attached on that node. You must stop all virtual machines that use V2 volumes before upgrading Harvester. For more information, see [Attached Longhorn V2 Volumes Block Upgrades](../upgrade/automatic.md#attached-longhorn-v2-volumes-block-upgrades).
+- You must detach all V2 volumes before upgrading Harvester. Otherwise, the upgrade stalls. For more information, see [Attached Longhorn V2 Volumes Block Upgrades](../upgrade/automatic.md#attached-longhorn-v2-volumes-block-upgrades).
 
 ## Using the Longhorn V2 Data Engine
 

@@ -162,7 +162,7 @@ If you prefer to use live migration for write-heavy virtual machines, consider t
 
 Check out the available [`upgrade-config` setting](../advanced/settings.md#upgrade-config) to tweak the upgrade strategies and behaviors that best suit your cluster environment.
 
-If you use the [Longhorn V2 Data Engine](../advanced/longhorn-v2.md), stop all virtual machines that use V2 volumes before you start the upgrade. Otherwise, the upgrade may stall. For more information, see [Attached Longhorn V2 Volumes Block Upgrades](#attached-longhorn-v2-volumes-block-upgrades).
+If you use the [Longhorn V2 Data Engine](../advanced/longhorn-v2.md), detach all V2 volumes before you start the upgrade. Otherwise, the upgrade stalls. For more information, see [Attached Longhorn V2 Volumes Block Upgrades](#attached-longhorn-v2-volumes-block-upgrades).
 
 For write-heavy or business-critical virtual machines that may not converge during live migration, review [Planned VM Shutdown vs. Live Migration](#planned-vm-shutdown-vs-live-migration) to decide the best approach for your workloads.
 
@@ -636,15 +636,16 @@ When this happens, Harvester automatically shuts down these virtual machines to 
 
 ## Attached Longhorn V2 Volumes Block Upgrades
 
-The Longhorn version bundled with Harvester does not support live upgrades of the V2 Data Engine. Longhorn cannot switch a node to the new V2 `instance-manager` while any V2 volume is attached on that node. The new V2 instance manager remains in the `stopped` state, and the old one keeps running.
+If you use the [Longhorn V2 Data Engine](../advanced/longhorn-v2.md), you must detach all V2 volumes before you start an upgrade. Stop all virtual machines that use V2 volumes, and detach any V2 volume that is attached outside a virtual machine.
 
-Harvester waits for the new instance managers on all nodes to be running during the **Upgrading System Service** phase. If a V2 volume is still attached, the upgrade stalls at that phase, and the logs of the `apply-manifests` pod repeatedly show messages similar to the following:
+If a V2 volume is still attached, the upgrade stalls in the **Upgrading System Service** phase, and the logs of the `apply-manifests` pod repeatedly show messages similar to the following:
 
 ```
-instance-manager (aio)(v2) (image=docker.io/longhornio/longhorn-instance-manager:v1.10.2) state is not running on node harvester-node-0, will retry...
+instance-manager (aio)(v2) (image=docker.io/longhornio/longhorn-instance-manager:<version>) count is not 1 on node harvester-node-0, will retry...
+instance-manager (aio)(v2) (image=docker.io/longhornio/longhorn-instance-manager:<version>) state is not running on node harvester-node-0, will retry...
 ```
 
-To avoid this issue, stop all virtual machines that use V2 volumes before you start the upgrade, and verify that no V2 volume is attached. You can list V2 volumes that are not detached using the following command:
+You can list V2 volumes that are not detached using the following command. The output should only contain the header line.
 
 ```bash
 kubectl get volumes.longhorn.io -n longhorn-system \
@@ -652,13 +653,11 @@ kubectl get volumes.longhorn.io -n longhorn-system \
   | awk 'NR==1 || ($2=="v2" && $3!="detached")'
 ```
 
-The command output should only contain the header line. Otherwise, stop the workloads that use the listed volumes.
-
 If the upgrade has already stalled, stop the virtual machines that use the listed volumes. The upgrade resumes after the volumes are detached. You can start the virtual machines again after the upgrade is completed.
 
 :::note
 
-Live upgrades of V2 volumes are supported starting with Longhorn v1.13.0. For more information, see [Longhorn issue #9104](https://github.com/longhorn/longhorn/issues/9104).
+Removing this requirement is tracked in [harvester/harvester#12228](https://github.com/harvester/harvester/issues/12228).
 
 :::
 
