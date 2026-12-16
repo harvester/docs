@@ -41,6 +41,8 @@ The Longhorn V2 Data Engine currently does not support the following operations:
 
 - SSDs and other non-NVMe disks are managed using the SPDK AIO bdev driver, which does not support the unmap operation. If you are using non-NVMe disks, avoid trimming the filesystem because this results in I/O errors and paused virtual machines. For example, when creating an ext4 filesystem on a Linux virtual machine, use `mkfs.ext4 -E nodiscard /dev/vdb` (assuming `/dev/vdb` is your device path). On Windows virtual machines, you can disable trimming for NTFS by running the command `fsutil behavior set disabledeletenotify NTFS 1`.
 
+- Harvester cannot upgrade the Longhorn V2 instance manager on a node while V2 volumes are attached on that node. You must stop all virtual machines that use V2 volumes before upgrading Harvester. For more information, see [Attached Longhorn V2 Volumes Block Upgrades](../upgrade/automatic.md#attached-longhorn-v2-volumes-block-upgrades).
+
 ## Using the Longhorn V2 Data Engine
 
 The Longhorn V2 Data Engine is only available for newly created volumes and images. Existing volumes, virtual machine images and virtual machine root volumes will continue to use the V1 Data Engine.
