@@ -71,11 +71,14 @@ The following table lists the most common parameters:
 | `cloudConfig.secretKey` | Key of Kubernetes Secret containing cloud-config data | `"cloud-config"` | 0.2.12 |
 | `cloudConfig.hostPath` | Fallback host path to cloud-config file | `"/var/lib/rancher/rke2/etc/config-files/cloud-provider-config"` | 0.2.12 |
 | `global.cattle.clusterName` | Name of target cluster in Rancher | `""` | 0.2.3 |
+| `podSecurityContext` | Pod-level security context configuration | `{}` | 0.2.18 |
+| `securityContext` | Container-level security context configuration | `{}` | 0.2.18 |
 | `kube-vip.enabled` | Enables embedded `kube-vip` for load balancer VIPs | `true` | 0.2.7 |
 | `kube-vip.env.svc_enable` | Enables `kube-vip` service controller | `"true"` | 0.2.7 |
 | `kube-vip.env.svc_election` | Enables leader election for services (required for `externalTrafficPolicy: Local`) | `"false"` | 0.2.12 |
+| `kube-vip.securityContext` | Security context and Linux capabilities for `kube-vip` (includes `NET_BIND_SERVICE` for DHCP lease renewal) | `{"capabilities": {"add": ["NET_ADMIN", "NET_RAW", "NET_BIND_SERVICE"], "drop": ["ALL"]}}` | 0.2.18 |
 
-For information about other configurable parameters, refer to the chart's [`values.yaml`](https://github.com/harvester/charts/blob/release/charts/harvester-cloud-provider/values.yaml).
+For information about other configurable parameters (such as `priorityClassName`, `imagePullSecrets`, and `serviceAccount`), refer to the chart's [`values.yaml`](https://github.com/harvester/charts/blob/master/charts/harvester-cloud-provider/values.yaml).
 
 
 ### Rancher UI Options
@@ -622,11 +625,11 @@ With these settings in place a K3s cluster should provision successfully while u
 
 ### Generate the cloud-config for Harvester Cloud Provider
 
-The **Harvester Cloud Provider** requires a cloud-config file to connect to the remote Harvester cluster (for example, to query virtual machine information or allocate load balancers). You can generate this file using either the API endpoint or a bash script.
+The **Harvester Cloud Provider** requires a cloud-config file to connect to the remote Harvester cluster (for example, to query virtual machine information or allocate load balancers). You can generate this file using the Harvester API endpoint.
 
 :::info important
 
-The legacy Bash script method is deprecated starting in Harvester v1.10 and Harvester Cloud Provider v0.2.17. Use the API endpoint to ensure long-term compatibility.
+The legacy Bash script method (`generate_addon.sh`) has been removed starting in Harvester v1.10 and Harvester Cloud Provider v0.2.18. Use the API endpoint to ensure long-term compatibility.
 
 :::
 
@@ -818,6 +821,12 @@ Harvester's built-in load balancer offers both **DHCP** and **Pool** modes, and 
     - `cloudprovider.harvesterhci.io/network: "default/mgmt-vlan1"`
 
     ![](/img/v1.9/rancher/guest-cluster-load-balancer-dhcp.png)
+
+    :::note DHCP Lease Renewal & Privileged Port 68
+
+    When running in DHCP mode, `kube-vip` acts as a DHCP client to acquire and periodically renew virtual IP leases. Unicast DHCP lease renewals (T1 renewal) require binding to privileged UDP port 68 (`<VIP>:68`). Starting with Harvester Cloud Provider chart **v0.2.18**, the chart automatically grants the `NET_BIND_SERVICE` capability to `kube-vip`. If you use an earlier chart version or customize `kube-vip.securityContext`, ensure that `NET_BIND_SERVICE` is included in `kube-vip.securityContext.capabilities.add` alongside `NET_ADMIN` and `NET_RAW` to prevent DHCP lease renewal failures (`permission denied`).
+
+    :::
 
 - **Pool:** A pre-configured [IP pool](../networking/ippool.md) is required. The Harvester load balancer controller allocates an IP for the load balancer service according to the [IP pool selection policy](../networking/ippool.md#selection-policy). You can create IP pools using either the [Harvester UI](../networking/ippool.md#how-to-create) or the [Rancher UI](../networking/ippool.md#create-ip-pool-from-rancher-manager-ui). For more information, see [Best Practices](../networking/ippool.md#best-practice).
 
