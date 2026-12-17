@@ -96,6 +96,16 @@ resource "harvester_image" "opensuse154" {
 </TabItem>
 </Tabs>
 
+#### Image Size Detection
+
+Harvester usually gets the image size from the `Content-Length` header of the URL, and you do not need to do anything. If the server does not return `Content-Length` (for example, Google Cloud Storage (GCS) can serve gzip-stored ISOs without it), Harvester works out the size from the file itself for images that use the CDI backend:
+
+- **qcow2**: Harvester reads the virtual disk size from the qcow2 header.
+- **ISO**: Harvester uses the size in the ISO 9660 header plus 1 MiB, rounded up to the next MiB. The image size is therefore an estimate that is slightly larger than the file. Hybrid ISOs with larger appended partitions can still be undersized, and the import fails with the error `A larger PVC is required`.
+- **Other formats**: The import fails because Harvester cannot determine the size.
+
+If the import fails, download the file and [upload it from a local file](#upload-images-via-local-file) instead.
+
 ### Upload Images via Local File
 
 Currently, qcow2, raw, and ISO images are supported.
