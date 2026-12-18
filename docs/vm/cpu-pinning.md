@@ -128,7 +128,7 @@ The virtual machine is [non-migratable](./live-migration.md#non-migratable-virtu
 
   ![create-vm](/img/v1.4/cpu-pinning/create-vm.png)
 
-1. On the **Advanced Options** tab, select **Enable CPU Pinning**.
+1. On the **Basics** tab, select **Enable CPU Pinning**.
 
   ![vm-advanced-options](/img/v1.4/cpu-pinning/vm-advanced-options.png)
 

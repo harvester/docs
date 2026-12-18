@@ -37,7 +37,9 @@ Please refer to [this page](./create-windows-vm.md) for creating Windows virtual
 1. (Optional) VM template is optional, you can choose `iso-image`, `raw-image` or `windows-iso-image` template to speed up your VM instance creation.
 1. On the **Basics** tab, configure the following settings:
     - **CPU** and **Memory**: If virtual machines are not expected to fully consume the allocated resources most of the time, you can use the [`overcommit-config`](../advanced/settings.md#overcommit-config) setting to optimize physical resource allocation. As a best practice, the number of virtual CPUs (vCPUs) allocated per virtual machine should not exceed the physical processor threads available on the host.
+    - **OS Type** and **CPU Model**: Select the guest operating system type and the CPU model. For more information, see [CPU Model Selection](./select-cpu-model.md).
     - **SSHKey**: Select SSH keys or upload new keys.
+    - (Optional) System options: **Enable CPU Pinning**, **Enable USB Tablet**, **Enable TPM** (and **TPM Persistent State**), **Booting in EFI mode** (and **EFI Persistent State**), and **Secure Boot**. For more information, see [CPU Pinning](./cpu-pinning.md) and [TPM Device](#tpm-device).
 1. Select a custom VM image on the **Volumes** tab. The default disk will be the root disk. You can add more disks to the VM.
 1. To configure networks, go to the **Networks** tab.
     1. The **Management Network** is added by default, you can remove it if the VLAN network is configured.
@@ -51,7 +53,7 @@ Please refer to [this page](./create-windows-vm.md) for creating Windows virtual
 
 1. (Optional) Set node affinity rules on the **Node Scheduling** tab.
 1. (Optional) Set workload affinity rules on the **VM Scheduling** tab.
-1. Advanced options such as run strategy, os type and cloud-init data are optional. You may configure these in the **Advanced Options** section when applicable.
+1. Advanced options such as run strategy and cloud-init data are optional. You may configure these in the **Advanced Options** section when applicable.
 
 ![create-vm](/img/v1.2/vm/create-vm.png)
 </TabItem>
@@ -471,7 +473,7 @@ _Available as of v1.2.0_
 
 According to [Windows 11 Requirements](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements), the TPM 2.0 device is a hard requirement of Windows 11.
 
-In the Harvester UI, you can add an emulated TPM 2.0 device to a VM by checking the `Enable TPM` box in the **Advanced Options** tab.
+In the Harvester UI, you can add an emulated TPM 2.0 device to a VM by selecting **Enable TPM** on the **Basics** tab.
 
 :::note
 
