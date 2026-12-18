@@ -96,6 +96,24 @@ resource "harvester_image" "opensuse154" {
 </TabItem>
 </Tabs>
 
+#### Image Size Detection
+
+When you import an image from a URL to a [CDI-backed StorageClass](#image-storageclass), Harvester sends a `HEAD` request and reads the beginning of the image with a `GET` request before creating the DataVolume. It uses a positive `Content-Length` from a `200` `HEAD` response as the download size. For qcow2 images, it reads the virtual disk size from the image header.
+
+If `HEAD` returns a status other than `200`, omits `Content-Length`, or reports a size of zero, the result depends on the image format. For example, Google Cloud Storage can omit `Content-Length` when it [decompresses a gzip-stored image for download](https://docs.cloud.google.com/storage/docs/transcoding).
+
+| Format | Can Harvester determine the size without `Content-Length`? | What happens |
+| --- | --- | --- |
+| qcow2 | Yes | Harvester uses the virtual disk size from the file header. |
+| ISO 9660 | Yes | Harvester estimates the size from the file header. If the estimate is too small for a hybrid ISO, the import can fail with `A larger PVC is required`. |
+| Other formats (for example, raw images or gzip archives) | No | The import fails with `Content-Length is unknown and the image format is not recognized`. |
+
+If the `GET` response has a status other than `200` or `206`, the import fails before Harvester creates the DataVolume.
+
+##### Workaround
+
+If the URL import fails, download the image and [upload it](#upload-images-via-local-file) with the **File** option.
+
 ### Upload Images via Local File
 
 Currently, qcow2, raw, and ISO images are supported.
@@ -107,7 +125,6 @@ Currently, qcow2, raw, and ISO images are supported.
 :::
 
 ![](/img/v1.2/upload-image-local.png)
-
 
 #### HTTP 413 Error in Rancher Multi-Cluster Management
 
@@ -124,7 +141,7 @@ If Rancher is deployed on an RKE2 cluster, perform the following steps:
 1. Edit the Rancher ingress.
 
     ```
-    $ kubectl -n cattle-system edit ingress rancher
+    kubectl -n cattle-system edit ingress rancher
     ```
 
 2. Specify a value for `nginx.ingress.kubernetes.io/proxy-body-size`.
@@ -132,7 +149,7 @@ If Rancher is deployed on an RKE2 cluster, perform the following steps:
   Example:
   ![](/img/v1.3/img-ingress-client-body.png)
 
-3. Delete the stuck image, and then restart the upload process.
+1. Delete the stuck image, and then restart the upload process.
 
 #### Prolonged Uploading of Large Images in Rancher Multi-Cluster Management
 
@@ -147,7 +164,7 @@ If Rancher is deployed on an RKE2 cluster, perform the following steps:
 1. Edit the Rancher ingress.
 
     ```
-    $ kubectl -n cattle-system edit ingress rancher
+    kubectl -n cattle-system edit ingress rancher
     ```
 
 2. Turn off `nginx.ingress.kubernetes.io/proxy-request-buffering`.
@@ -155,7 +172,7 @@ If Rancher is deployed on an RKE2 cluster, perform the following steps:
   Example:
   ![](/img/img-ingress-request-proxy-buffering.png)
 
-3. Delete the stuck image, and then restart the upload process.
+1. Delete the stuck image, and then restart the upload process.
 
 #### Uploading Images Previously Downloaded from Harvester
 
