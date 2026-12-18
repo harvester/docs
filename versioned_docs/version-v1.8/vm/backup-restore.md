@@ -147,6 +147,31 @@ Users can now restore a new VM on another cluster by leveraging the VM metadata 
 
 - Earlier than v1.4.0: You must upload and configure the virtual machine images on the new cluster. Ensure that the image names and configuration are identical so that the virtual machines can be restored. For more information, see [Upload the same VM images to a new cluster](#upload-the-same-vm-images-to-a-new-cluster).
 
+:::caution VM backups that reference a legacy image StorageClass
+
+When restoring to Harvester v1.8.0 or later, VM backups taken before v1.8.0 can fail to appear if they reference a legacy `longhorn-image-*` StorageClass that is missing from the target cluster. This was reproduced with a backup taken on v1.7.3 and a target cluster running v1.8.2. Backups taken on v1.8.0 or later can also be affected if a VM disk still uses the legacy StorageClass after an upgrade or restore.
+
+Harvester v1.8.0 changed the StorageClass name for VM images from `longhorn-<image name>` to `lh-<uuid>`. During backup target sync, the VM image can finish importing while the VM backup remains unavailable. The Harvester log repeatedly shows `storage class is not found ... storageClasss=longhorn-image-xxxxx`.
+
+To fix this, wait until the restored VM image finishes importing (progress 100), then create the missing StorageClass on the target cluster as a copy of the restored image's StorageClass, changing only the name. Repeat this for each missing StorageClass name in the log.
+
+```bash
+NEW_SC=$(kubectl get virtualmachineimages.harvesterhci.io -n <namespace> <image-name> \
+  -o jsonpath='{.status.storageClassName}')
+
+kubectl get sc "$NEW_SC" -o json \
+  | jq --arg name longhorn-<image-name> '.metadata = {name: $name}' \
+  | kubectl create -f -
+```
+
+After the next backup target refresh, the VM backup is listed as ready and can be restored.
+
+Do not delete VM images, VM backups, or volumes on the target cluster while it is connected to the backup target. Doing so can remove the matching files from the backup target.
+
+For detailed steps and verification, see the SUSE Knowledge Base article [Pre-v1.8.0 VM backups not restorable on Harvester v1.8.0](https://support.scc.suse.com/s/kb/Pre-v1-8-0-VM-backups-not-restorable-on-Harvester-v1-8-0?language=en_US).
+
+:::
+
 #### Upload the same VM images to a new cluster
 
 1. Download the virtual machine image from the existing cluster.
