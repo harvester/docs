@@ -98,29 +98,21 @@ resource "harvester_image" "opensuse154" {
 
 #### Image Size Detection
 
-When you import an image from a URL to a [CDI-backed StorageClass](#image-storageclass), Harvester needs the image size before the download starts. If the server responds to the `HEAD` request with status `200` and a `Content-Length` header, Harvester uses that value and you do not need to do anything.
+When you import an image from a URL to a [CDI-backed StorageClass](#image-storageclass), Harvester sends a `HEAD` request and reads the beginning of the image with a `GET` request before creating the DataVolume. It uses a positive `Content-Length` from a `200` `HEAD` response as the download size. For qcow2 images, it reads the virtual disk size from the image header.
 
-Some servers do not send this header. For example, Google Cloud Storage (GCS) omits it for gzip-stored files. What happens next depends on the Harvester version.
+If `HEAD` returns a status other than `200`, omits `Content-Length`, or reports a size of zero, the result depends on the image format. For example, Google Cloud Storage can omit `Content-Length` when it [decompresses a gzip-stored image for download](https://docs.cloud.google.com/storage/docs/transcoding).
 
-##### Starting v1.10.0
-
-If the `HEAD` request returns no `Content-Length` or a status other than `200`, Harvester reads the first part of the image to determine its size. Whether the import still works depends on the image format:
-
-| Format | `Content-Length` required? | Without `Content-Length` |
+| Format | Can Harvester determine the size without `Content-Length`? | What happens |
 | --- | --- | --- |
-| qcow2 | No | Harvester reads the disk size from the file header. |
-| ISO | No | Harvester estimates the size from the file header. Some hybrid ISOs can come out too small, and the import fails with `A larger PVC is required`. |
-| Other formats (for example, raw or compressed images) | Yes | The import fails with `Content-Length is unknown and the image format is not recognized`. |
+| qcow2 | Yes | Harvester uses the virtual disk size from the file header. |
+| ISO 9660 | Yes | Harvester estimates the size from the file header. If the estimate is too small for a hybrid ISO, the import can fail with `A larger PVC is required`. |
+| Other formats (for example, raw images or gzip archives) | No | The import fails with `Content-Length is unknown and the image format is not recognized`. |
 
-The import also fails before the DataVolume is created if the server responds to this read with a status other than `200` or `206`.
-
-##### Before v1.10.0
-
-Harvester does not read the size from ISO or raw images. If `Content-Length` is missing, Harvester uses `x-goog-stored-content-length`, which is the compressed size for gzip-stored files, so ISO and raw imports from GCS can fail with `A larger PVC is required`. If both headers are missing, all imports fail with `Content-Length is not found in the header`.
+If the `GET` response has a status other than `200` or `206`, the import fails before Harvester creates the DataVolume.
 
 ##### Workaround
 
-If the import fails in any version, download the image and [upload it](#upload-images-via-local-file) with the **File** option.
+If the URL import fails, download the image and [upload it](#upload-images-via-local-file) with the **File** option.
 
 ### Upload Images via Local File
 

@@ -96,6 +96,14 @@ resource "harvester_image" "opensuse154" {
 </TabItem>
 </Tabs>
 
+#### Image Size Detection
+
+When you import an image from a URL to a [CDI-backed StorageClass](#image-storageclass), Harvester reads the download size from `Content-Length` in the HTTP `HEAD` response. If that header is missing, Harvester uses `x-goog-stored-content-length` when available. If both headers are missing, the import fails with `Content-Length is not found in the header`.
+
+When Google Cloud Storage decompresses a gzip-stored image for download, `x-goog-stored-content-length` still reports the compressed size. For ISO or raw images, that value can produce an undersized PVC and cause the import to fail with `A larger PVC is required`.
+
+If the URL import fails, download the image and [upload it](#upload-images-via-local-file) with the **File** option.
+
 ### Upload Images via Local File
 
 Currently, qcow2, raw, and ISO images are supported.
