@@ -426,6 +426,8 @@ After deleting the Kubernetes node object, verify and clean up any remaining hos
 
 1. **Longhorn node and block device resources:**
    - **Longhorn node object (`nodes.longhorn.io`):**
+     When the node is being deleted, Harvester disables scheduling on the corresponding Longhorn node. After the Kubernetes node is deleted, Longhorn removes the Longhorn node automatically. If replicas or engines remain on the Longhorn node (for example, because [Step 6](#6-evict-storage-replicas-from-the-target-node) was skipped), Longhorn rejects the removal. In this case, Harvester retries every 5 minutes until Longhorn cleans up the remaining replicas and engines. Once the Longhorn node is removed, you can add a host with the same name to the cluster without manually deleting the Longhorn node.
+
      Verify whether Longhorn has automatically cleaned up the node resource:
      ```bash
      kubectl get nodes.longhorn.io -n longhorn-system <node_name>
