@@ -158,38 +158,45 @@ Although different components use different parameter names, they all represent 
 
 ### Remote Harvester Cloud Configuration
 
-Harvester Cloud Provider requires a [cloud-config](#generate-the-cloud-config-for-harvester-cloud-provider) payload to connect to the remote Harvester cluster for management of virtual machine metadata and load balancers. You can configure this payload using either legacy host-path mounts or Kubernetes Secrets.
+Harvester Cloud Provider requires a [cloud-config](#generate-the-cloud-config-for-harvester-cloud-provider) payload to connect to the remote Harvester cluster for management of virtual machine metadata and load balancers. You can provide this payload using either **Kubernetes Secrets (Recommended)** or **legacy host-path mounts**.
 
-#### File-Based Cloud Configuration (Legacy)
+Configuration settings are evaluated in the following order of precedence:
 
-This approach relies on mounting the configuration file directly from the Harvester node's filesystem.
+| Parameter | Precedence | Description |
+| :--- | :--- | :--- |
+| `cloudConfig.secretName` | Highest | Mounts a Kubernetes Secret and overrides all other settings when set. |
+| `cloudConfig.secretKey` | N/A | Specifies the key inside the Secret containing the configuration payload (defaults to `cloud-config`). |
+| `cloudConfigPath` | Secondary (legacy default) | Maintained for backward compatibility; evaluated if `secretName` is empty. |
+| `cloudConfig.hostPath` | Fallback | Evaluated only when both `secretName` and `cloudConfigPath` are empty or omitted. |
 
-- **Default path** (`cloudConfigPath`): RKE2 automatically injects the configuration file into `/var/lib/rancher/rke2/etc/config-files/cloud-provider-config` for the cloud-provider container to access.
-
-- **Configuration syntax**:
-    ```yaml
-    cloudConfigPath: "/var/lib/rancher/rke2/etc/config-files/cloud-provider-config"
-    ```
-- **Host path fallback** (`cloudConfig.hostPath`): This is maintained for backward compatibility and evaluated only if `cloudConfig.secretName` is empty and `cloudConfigPath` is omitted.
-
-#### Secret-Based Cloud Configuration (Recommended)
+### Secret-Based Cloud Configuration (Recommended)
 
 __Available as of Harvester-cloud-provider v0.2.12__
 
-This approach uses a Kubernetes Secret to store and manage the configuration payload natively inside the cluster.
+This approach uses a Kubernetes Secret to store and manage the configuration payload natively inside the cluster. It is strongly recommended over file-based host mounts, especially in production and SELinux-enabled environments.
+
+:::info important Why Secret-Based Configuration is Recommended (SELinux Compliance)
+
+In guest clusters running on operating systems with SELinux in **Enforcing** mode (such as openSUSE, SLE Micro, RHEL, Rocky Linux, or CentOS):
+
+- By default, the `harvester-cloud-provider` pod runs under the standard `container_t` SELinux domain (provided by upstream [container-selinux](https://github.com/containers/container-selinux/tree/main) policy).
+- When using legacy file-based host mounts without custom SELinux policies, files placed under `/var/lib/rancher/rke2/...` carry host filesystem security labels (`container_var_lib_t` or `var_lib_t`). Standard SELinux policy strictly denies default `container_t` processes permission to open or read these host files, causing the cloud provider pod to crash at startup with an `open /etc/kubernetes/cloud-config: permission denied (Err: 0xd / EACCES)` error.
+- Providing cloud configuration as a Kubernetes Secret (`cloudConfig.secretName`) mounts the payload as a standard Kubernetes `Secret` volume. The container runtime automatically labels the mounted volume with `container_file_t` matching the pod's container context, allowing the cloud provider to read its credentials securely without SELinux violations, host-path dependencies, or requiring custom host SELinux packages.
+- If you must continue using file-based host mounts under SELinux Enforcing mode, install the [`harvester-selinux`](https://github.com/harvester/harvester-selinux) package and configure the pod to run with `harvester_hcp_container_t` as described in [File-Based Cloud Configuration with SELinux](#running-file-based-configuration-on-selinux-enforcing-nodes).
+
+:::
 
 ```yaml
 cloudConfig:
-  secretName: ""
-  secretKey: "cloud-config"
-  hostPath: "/var/lib/rancher/rke2/etc/config-files/cloud-provider-config"
+  secretName: "hcp-cloud-config"
+  # secretKey: "cloud-config" # Optional: specify if using a custom key inside the Secret (defaults to "cloud-config")
 ```
 
 To configure a Secret-based cloud-config, perform the following steps:
 
-1. Generate and copy the cloud-config content.
+1. **Generate and copy the cloud-config content:**
 
-    You must [generate](#generate-the-cloud-config-for-harvester-cloud-provider) and copy the full string under the `content` key. This value is already Base64-encoded.
+    [Generate the cloud-config](#generate-the-cloud-config-for-harvester-cloud-provider) and copy the full Base64-encoded string under the `content` key.
 
     :::important
 
@@ -197,9 +204,9 @@ To configure a Secret-based cloud-config, perform the following steps:
 
     :::
 
-1. Paste the Secret manifest during cluster provisioning.
+1. **Deploy the Secret manifest during cluster provisioning:**
 
-    When provisioning the new guest cluster using the Rancher UI, paste the generated Secret definition into the **Additional Manifest** tab on the **Cluster Configuration** screen.
+    When provisioning the new guest cluster using the Rancher UI, paste the generated Secret definition into the **Additional Manifest** tab on the **Cluster Configuration** screen:
 
     ```yaml
     apiVersion: v1
@@ -220,29 +227,88 @@ To configure a Secret-based cloud-config, perform the following steps:
 
     ![Rancher UI Additional Manifests Field](/img/v1.9/rancher/hcp-config-additional-manifest.png)
 
-1. Reference the Secret name in the Harvester Cloud Provider add-on.
+1. **Reference the Secret name in the Harvester Cloud Provider add-on:**
 
-    Specify the Secret name in the **Cloud Config Secret Name** field on the **Addon: Harvester Cloud Provider** tab.
+    Specify the Secret name in the **Cloud Config Secret Name** field on the **Addon: Harvester Cloud Provider** tab:
 
     ![Rancher UI Cloud Config Secret Name Field](/img/v1.9/rancher/hcp-config-sc-name.png)
 
+#### Standalone RKE2 Deployments via `HelmChartConfig`
 
-:::info important
+When deploying RKE2 directly without the Rancher UI, follow these steps to configure the Harvester Cloud Provider using RKE2 static manifests:
 
-In SELinux-enabled clusters, container runtimes enforce strict security context labeling that blocks the `harvester-cloud-provider` container from reading host files under `/var/lib/rancher/rke2/...` (`EACCES: Permission denied`).
+1. **Configure the RKE2 Cloud Provider:**
 
-Using a Kubernetes Secret eliminates host path dependencies, allowing the pod to access the configuration natively via Kubernetes volume mounts without SELinux permission violations.
+    In `/etc/rancher/rke2/config.yaml`, set the cloud provider to `harvester`:
 
-:::
+    ```yaml
+    cloud-provider-name: harvester
+    ```
 
-Configuration settings are evaluated in the following order of precedence:
+1. **Create the Cloud Provider Secret:**
 
-| Parameter | Precedence | Description |
-| :--- | :--- | :--- |
-| `cloudConfig.secretName` | Highest | Mounts a Kubernetes Secret and overrides all other settings when set. |
-| `cloudConfig.secretKey` | N/A | Specifies the key inside the Secret containing the configuration payload (defaults to `cloud-config`). |
-| `cloudConfigPath` | Secondary (legacy default) | Maintained for backward compatibility; evaluated if `secretName` is empty. |
-| `cloudConfig.hostPath` | Fallback | Evaluated only when `secretName` is empty and `cloudConfigPath` is explicitly set to `""`. |
+    Create an RKE2 static manifest in `/var/lib/rancher/rke2/server/manifests/harvester-config.yaml` containing the Base64 cloud-config Secret:
+
+    ```yaml
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      name: hcp-cloud-config
+      namespace: kube-system
+    type: Opaque
+    data:
+      cloud-config: <your-base64-cloud-provider-config>
+    ```
+
+1. **Configure Helm Chart Options via `HelmChartConfig`:**
+
+    In the same manifest file (separated by `---`) or in a dedicated manifest in `/var/lib/rancher/rke2/server/manifests/`, define the `HelmChartConfig` to instruct the chart to read from the Secret:
+
+    ```yaml
+    ---
+    apiVersion: helm.cattle.io/v1
+    kind: HelmChartConfig
+    metadata:
+      name: harvester-cloud-provider
+      namespace: kube-system
+    spec:
+      valuesContent: |-
+        cloudConfig:
+          secretName: hcp-cloud-config
+    ```
+
+RKE2's built-in Helm controller automatically applies these manifests during cluster initialization, configuring the Harvester Cloud Provider bootstrap chart with the specified Secret credentials.
+
+### File-Based Cloud Configuration (Legacy)
+
+This approach relies on mounting the configuration file directly from the Harvester node's filesystem. It is maintained primarily for backward compatibility.
+
+- **Default path** (`cloudConfigPath`): RKE2 automatically injects the configuration file into `/var/lib/rancher/rke2/etc/config-files/cloud-provider-config` for the cloud-provider container to access.
+
+- **Configuration syntax**:
+    ```yaml
+    cloudConfigPath: "/var/lib/rancher/rke2/etc/config-files/cloud-provider-config"
+    ```
+- **Host path fallback** (`cloudConfig.hostPath`): Evaluated only if both `cloudConfig.secretName` and `cloudConfigPath` are empty or omitted.
+
+#### Running File-Based Configuration on SELinux-Enforcing Nodes
+
+If you maintain legacy file-based host mounts on nodes with SELinux in **Enforcing** mode (such as openSUSE, SLE Micro, RHEL, Rocky Linux, or CentOS), perform the following configuration to avoid `EACCES` permission errors:
+
+1. Install the [`harvester-selinux`](https://github.com/harvester/harvester-selinux) RPM package on all guest cluster nodes.
+2. Configure the `harvester-cloud-provider` chart (>= v0.2.18) with the dedicated `harvester_hcp_container_t` SELinux domain (via `values.yaml`, `HelmChartConfig`, or Rancher cluster chart values under `spec.rkeConfig.chartValues.harvester-cloud-provider`):
+
+    ```yaml
+    podSecurityContext:
+      seLinuxOptions:
+        type: harvester_hcp_container_t
+    ```
+
+    :::note
+
+    Unlike `harvester-csi-driver` which requires `level: s0` to share projected volumes between multiple sidecars, `harvester-cloud-provider` runs as a single container and only requires setting `type: harvester_hcp_container_t`.
+
+    :::
 
 ### Extra Arguments
 
@@ -463,21 +529,29 @@ Starting with Rancher v2.9.0, you can configure a specific folder for cloud conf
 
 ### Manually Deploying to the RKE2 Cluster
 
+:::tip Standalone RKE2 Deployments
+
+The procedure below describes deploying an RKE2 cluster through the Rancher UI with Cloud Provider set to **External**. If you are provisioning RKE2 directly without the Rancher UI, follow the [Standalone RKE2 Deployments via HelmChartConfig](#standalone-rke2-deployments-via-helmchartconfig) guide instead.
+
+:::
+
 1. [Generate the cloud-config for the Harvester Cloud Provider](#generate-the-cloud-config-for-harvester-cloud-provider).
 
 1. On the RKE2 cluster creation page, go to the **Cluster Configuration** screen and set the value of **Cloud Provider** to **External**.
 
     ![](/img/v1.10/rancher/external-harvester-cloud-provider.png)
 
-1. Copy and paste the `cloud-init user data` content to **Machine Pools** > **Show Advanced** > **User Data**.
+1. Provide the cloud-config payload using either of the following approaches:
+    - **Secret-based (Recommended)**: Create a Kubernetes Secret named `hcp-cloud-config` in `kube-system` using the Base64 cloud-config payload (see [Secret-Based Cloud Configuration](#secret-based-cloud-configuration-recommended)), added in **Cluster Configuration > Add-On Config > Additional Manifest**.
+    - **File-based (Legacy)**: Copy and paste the `write_files` cloud-init user data into **Machine Pools** > **Show Advanced** > **User Data**.
 
     ![](/img/v1.10/rancher/hcp-cloud-config-content.png)
 
 1. Add the `HelmChart` CRD for `harvester-cloud-provider` to **Cluster Configuration** > **Add-On Config** > **Additional Manifest**.
 
-    You must replace `<cluster-name>` with the name of your cluster.
+    You must replace `<cluster-name>` with the name of your cluster. If using Secret-based cloud configuration, specify `cloudConfig.secretName`:
 
-    ```
+    ```yaml
     apiVersion: helm.cattle.io/v1
     kind: HelmChart
     metadata:
@@ -494,6 +568,8 @@ Starting with Rancher v2.9.0, you can configure a specific folder for cloud conf
         global:
           cattle:
             clusterName: <cluster-name>
+        cloudConfig:
+          secretName: hcp-cloud-config # When using Secret-based configuration (recommended)
     ```
 
     ![](/img/v1.2/rancher/external-cloud-provider-addon.png)
@@ -708,19 +784,43 @@ write_files:
   permissions: '0600'
 ```
 
-:::note
+#### Using the Generated Cloud-Config: Secret vs. File
 
-In newer RKE2 versions (such as v1.33.11), the default cloud-config path is `/var/lib/rancher/rke2/etc/config-files/cloud-provider-config`. You must ensure that the `cloudConfigPath` value matches the exact file location you write to.
+The API responses above provide the Base64-encoded configuration string in `<BASE64_CONTENT>`. You can provide this configuration to the guest cluster using either of the following methods:
 
-Depending on your setup, choose one of the following approaches:
+##### Option A: Kubernetes Secret (Recommended)
 
-- **Use the RKE2 default path**: In the `write_files` entry in your cloud-init configuration, change the value of `path` to `/var/lib/rancher/rke2/etc/config-files/cloud-provider-config`.
+Using a native Kubernetes Secret is the recommended approach. It eliminates host-filesystem dependencies and prevents permission denied errors (`EACCES`) in SELinux-enforcing environments:
 
-- **Keep the legacy path**: In the Rancher UI, set `.spec.rkeConfig.chartValues.harvester-cloud-provider.cloudConfigPath` to `/etc/kubernetes/cloud-config`.
+1. Copy the `<BASE64_CONTENT>` string from the API response.
+2. Create a Kubernetes Secret manifest in the `kube-system` namespace (for example, in Rancher's **Cluster Configuration > Add-On Config > Additional Manifest**):
 
-Ensure the `permissions` field is set to `0600`.
+    ```yaml
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      name: hcp-cloud-config
+      namespace: kube-system
+    type: Opaque
+    data:
+      cloud-config: <BASE64_CONTENT>
+    ```
 
-:::
+3. Configure the Harvester Cloud Provider Helm chart values with the Secret name:
+
+    ```yaml
+    cloudConfig:
+      secretName: "hcp-cloud-config"
+    ```
+
+    On the Rancher UI, enter `hcp-cloud-config` in the **Cloud Config Secret Name** field on the **Addon: Harvester Cloud Provider** tab. Alternatively, if deploying RKE2 directly without Rancher, supply this configuration via a [`HelmChartConfig`](#standalone-rke2-deployments-via-helmchartconfig) resource. For full setup instructions, see [Secret-Based Cloud Configuration (Recommended)](#secret-based-cloud-configuration-recommended).
+
+##### Option B: Cloud-Init File Mount (Legacy)
+
+In the legacy file-based approach, paste the `write_files` block directly into the machine pool's cloud-init user data:
+
+- **RKE2 default path**: Set `path` to `/var/lib/rancher/rke2/etc/config-files/cloud-provider-config` with permissions `'0600'`.
+- **Legacy path**: Set `path` to `/etc/kubernetes/cloud-config` with permissions `'0600'` and configure `.spec.rkeConfig.chartValues.harvester-cloud-provider.cloudConfigPath`.
 
 ## Upgrade Cloud Provider
 
