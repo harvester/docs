@@ -518,7 +518,7 @@ To change the ranges, the RWX network configuration, or (in share mode) the stor
 
     - Deletes every `rwx-vip-<volume>` Service and its EndpointSlice.
     - Deletes the managed `rwx-network` HostNetworkConfig, which removes the host addresses from the nodes.
-    - Releases the Harvester-managed exclude entries from the NetworkAttachmentDefinition, but only after the HostNetworkConfig is deleted.
+    - Releases the Harvester-managed `exclude` entries from the NetworkAttachmentDefinition (this occurs only after the HostNetworkConfig is deleted).
 
     The teardown is complete when the HostNetworkConfig no longer exists and the `hostIPsAssigned` condition is removed from the setting. You can check both using the following commands:
 
