@@ -533,9 +533,9 @@ To change the ranges, the RWX network configuration, or (in share mode) the stor
 
     :::
 
-1. (Optional) Change the RWX network or the storage network.
+3. (Optional) Change the RWX network or the storage network.
 
-1. Edit the `rwx-network` setting and add the new `hostIPRange` and `vipRange` values.
+4. Edit the `rwx-network` setting and add the new `hostIPRange` and `vipRange` values.
 
 :::caution
 
