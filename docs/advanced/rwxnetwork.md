@@ -620,7 +620,7 @@ One or more nodes did not get an address because `hostIPRange` is full. The mess
 
 - **Test before production**: Test the RWX network configuration in a non-production environment before applying it to production workloads.
 
-- **Mount RWX volumes through their VIPs**: When `hostIPRange` and `vipRange` are set, configure guest VMs to mount RWX volumes using the VIP instead of the `share-manager` pod address, so that the mounts survive `share-manager` pod recreation.
+- **Mount RWX volumes through their VIPs**: When `hostIPRange` and `vipRange` are set, configure guest VMs to mount RWX volumes using the VIP instead of the `share-manager` pod address. This ensures the mounts persist if the `share-manager` pod is recreated.
 
 - **Size `hostIPRange` for growth**: The webhook does not revalidate `hostIPRange` when nodes join the cluster, and changing the range later interrupts RWX connectivity. Reserve enough addresses for future node additions.
 
