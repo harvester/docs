@@ -348,7 +348,7 @@ Once the configuration is verified, RWX volumes can be used by workloads.
 
 _Available as of v1.10.0_
 
-Each non-migratable RWX volume is served over NFS by a Longhorn `share-manager` pod. When that pod is recreated (for example, after a node failure or a volume reattachment), it can get a different IP address on the RWX network. NFS clients inside guest VMs that mount the volume by the pod's address then lose access to the share.
+Each non-migratable RWX volume is served over NFS by a Longhorn `share-manager` pod. When this pod is recreated (for example, after a node failure or volume reattachment), it can get a different IP address on the RWX network. As a result, NFS clients inside guest VMs that mount the volume using the pod's address lose access to the share.
 
 You can avoid this by setting two optional fields of the `rwx-network` setting:
 
