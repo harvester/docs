@@ -377,7 +377,7 @@ Both fields use the IPv4 CIDR format (for example, `192.168.100.240/29`). Every 
 
 `hostIPRange` must contain at least one address per non-witness node. Witness nodes do not get a host address.
 
-The webhook checks this only when you update the setting. It does not run again when nodes join the cluster, so reserve enough addresses for the nodes that you plan to add later. Changing the range later requires the [remove-and-reapply procedure](#change-the-ranges), which interrupts RWX connectivity.
+The webhook checks this only when you update the setting. It does not run again when nodes join the cluster, so reserve enough addresses for the nodes that you plan to add later. Changing the range later requires the [remove-and-reapply procedure](#change-the-ranges), which interrupts RWX connectivity for existing volumes.
 
 Example: A cluster with five nodes that might grow to eight nodes requires at least eight addresses, so a `/29` range is sufficient.
 
