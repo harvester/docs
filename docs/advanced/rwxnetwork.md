@@ -539,7 +539,7 @@ To change the ranges, the RWX network configuration, or (in share mode) the stor
 
 :::caution
 
-Between removing and setting the ranges again, guest NFS mounts that use a VIP lose connectivity. After the ranges are set again, a volume may get a different VIP, so guests might need to unmount and mount the volume again using the new VIP. Plan a maintenance window and verify the VIP of each volume before you remount.
+Between removing and setting the ranges again, guest NFS mounts that use a VIP lose connectivity. After you set the ranges again, a volume might receive a different VIP. If this occurs, guests must unmount and remount the volume using the new VIP. Plan a maintenance window and verify the VIP of each volume before remounting.
 
 :::
 
