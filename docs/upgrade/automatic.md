@@ -232,9 +232,7 @@ The StorageClass must provision a `ReadWriteOnce` (RWO) PVC with `Filesystem` vo
 
 :::caution
 
-On multi-node clusters running v1.10.0 or later, do not store the upgrade repository on a node-local StorageClass, such as LVM. The repository pod cannot move when its node is drained, so the upgrade remains in **Post-draining**. Single-node clusters are not affected.
-
-Harvester v1.10 does not reject these classes. In the Harvester UI, the **Upgrade Storage Class** field does not offer LVM classes, but the repository can still use one through the default StorageClass, an existing upgrade image, or an Upgrade created with `kubectl` or the API. Use a class whose volumes can attach to any node, such as Longhorn with at least two replicas.
+**Harvester v1.10 does not reject any unsuitable StorageClass, so check it before you upgrade.** On multi-node clusters, do not use a class with node or disk affinity (such as LVM) for the upgrade repository. The upgrade can remain in **Post-draining** because the repository pod cannot move. Use a class whose volumes can attach to any node, such as Longhorn with at least two replicas. Single-node clusters are not affected.
 
 If an upgrade is already stuck and the `upgrade-repo` pod is `Pending`, run both commands, replacing `<node>` with the name of the node in **Post-draining**:
 
