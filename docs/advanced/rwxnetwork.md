@@ -622,6 +622,6 @@ One or more nodes did not get an address because `hostIPRange` is full. The mess
 
 - **Mount RWX volumes through their VIPs**: When `hostIPRange` and `vipRange` are set, configure guest VMs to mount RWX volumes using the VIP instead of the `share-manager` pod address. This ensures the mounts persist if the `share-manager` pod is recreated.
 
-- **Size `hostIPRange` for growth**: The webhook does not revalidate `hostIPRange` when nodes join the cluster, and changing the range later interrupts RWX connectivity. Reserve enough addresses for future node additions.
+- **Size `hostIPRange` for growth**: The webhook does not revalidate `hostIPRange` when new nodes join the cluster. Because changing the range later interrupts RWX connectivity, reserve enough addresses for future node additions.
 
 - **Plan maintenance windows**: Changing the RWX network configuration requires restarting CSI plugin pods, which will temporarily disrupt operations that depend on the CSI plugin, including VM disk provisioning, volume attachment and detachment. Plan for appropriate maintenance windows.
