@@ -5,7 +5,7 @@ title: "Third-Party Storage Support"
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/advanced/csidriver"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/advanced/csidriver"/>
 </head>
 
 _Available as of v1.5.0_
@@ -21,12 +21,14 @@ The Harvester engineering team has validated the following CSI drivers:
 
 These validated CSI drivers have the following capabilities:
 
-| Storage Solution | VM Image | VM Rook Disk | VM Data Disk | Volume Export To VM Image | VM Template Generator | VM Live Migration | VM Snapshot | VM Backup | Volume for Guest Cluster |
+| Storage Solution | VM Image | VM Rook Disk | VM Data Disk | Volume Export To VM Image | VM Template Generator | VM Live Migration | VM Snapshot | Longhorn V1 VM Backup | Volume for Guest Cluster |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Longhorn v2 Data Engine | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; |
+| Longhorn v2 Data Engine | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10004; |
 | LVM | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10004; | &#10006; | &#10004; |
 | NFS | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10006; | &#10004; |
 | Rook (RBD) | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10004; |
+
+Starting with v1.10.0, Harvester supports third-party backup and restore for virtual machines that use volumes provisioned by compatible third-party CSI drivers. For requirements and configuration, see [Third-Party Backup and Restore](../vm/backup-restore.md#restic-and-kopia-backups).
 
 :::note
 
@@ -43,6 +45,20 @@ To enable Harvester to function well, use CSI drivers that support the following
 - Snapshot creation (volume and virtual machine snapshots)
 - Cloning (volume and virtual machine clones)
 - Usage of Read-Write-Many (RWX) volumes for [Live Migration](../vm/live-migration.md)
+
+## Install without a Longhorn default disk
+
+Set `install.skipLonghornDefaultDisk: true` to skip provisioning the Longhorn default disk during a fresh installation. A new cluster installed this way does not create the `harvester-longhorn`, `longhorn`, or `vmstate-persistence` StorageClasses. Longhorn workloads and CRDs remain installed. The compatibility StorageClass `longhorn-static` remains, but it is not a replacement for a default StorageClass or `vmstate-persistence`.
+
+After installation, install and configure your CSI driver and its StorageClasses according to the driver's documentation. Harvester does not automatically set an external CSI StorageClass as the Kubernetes default. Adding a Longhorn disk later provides Longhorn capacity but does not automatically recreate StorageClasses that were omitted by this installation profile.
+
+Before using storage-dependent features, configure the appropriate class for the operation:
+
+- [VM image operations](../image/upload-image.md) use their effective configured StorageClass.
+- [VM root and data volumes](../vm/create-vm.md) require a StorageClass compatible with the selected volume mode.
+- [Monitoring](../monitoring/harvester-monitoring.md#prerequisite-kubernetes-default-storageclass) and [Rancher K3K](./addons/rancher-k3k.md#prerequisite-kubernetes-default-storageclass) require a working Kubernetes default StorageClass when using the supplied add-on configurations. Run `kubectl get storageclass` and look for `(default)` before enabling either add-on.
+- [Upgrades](../upgrade/automatic.md#upgrade-repository-storage) require a selected or Kubernetes-default StorageClass compatible with the upgrade repository.
+- [Persistent EFI and vTPM state](../vm/clone-vm.md#efi-and-vtpm-persistent-state) require `vmstate-persistence`.
 
 ## Create Harvester cluster
 
@@ -70,12 +86,9 @@ Before you can make use of Harvester's **Backup & Snapshot** features, you need 
 
 :::note
 
-Backup currently only works with the following:
+Longhorn V1 backups support only volumes that use the Longhorn V1 Data Engine. If you are using other storage providers, you can skip the **Backup VolumeSnapshot Class Name** configuration.
 
-- Longhorn V1 Data Engine
-- Longhorn V2 Data Engine (non-root disks only)
-
-If you are using other storage providers, you can skip the **Backup VolumeSnapshot Class Name** configuration.
+Starting with v1.10.0, Harvester supports third-party backup and restore for virtual machines that use volumes provisioned by compatible third-party CSI drivers. Backups require the **Volume Snapshot Class Name** configuration for each CSI driver. For requirements and configuration, see [Third-Party Backup and Restore](../vm/backup-restore.md#restic-and-kopia-backups).
 
 For more information, see [VM Backup Compatibility](https://docs.harvesterhci.io/v1.4/advanced/csidriver#vm-backup-compatibility).
 
@@ -180,7 +193,9 @@ Avoid changing the storage profile or CDI directly. Instead, allow the Harvester
 
 ### Limitations
 
-- Backup support is currently limited to Longhorn volumes. Harvester is unable to create backups of volumes in external storage. 
+- **Native** backups support only virtual machines whose volumes all use Longhorn V1. Starting with v1.10.0, Harvester supports third-party backup and restore for virtual machines that use volumes provisioned by compatible third-party CSI drivers. For requirements and configuration, see [Third-Party Backup and Restore](../vm/backup-restore.md#restic-and-kopia-backups).
+
+- Virtual machines with any Longhorn V2 volume support only local VM snapshots. Requests to create VM backups for these virtual machines are rejected. For more information, see [Backing Up Virtual Machines with Longhorn V2 Volumes](longhorn-v2.md#backing-up-virtual-machines).
 
 - There is a limitation in the CDI which prevents Harvester from converting attached PVCs to virtual machine images. Before exporting a volume in external storage, ensure that the PVC is not attached to workloads. This prevents the resulting image from getting stuck in the *Exporting* state.
 

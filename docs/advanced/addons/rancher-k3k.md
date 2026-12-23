@@ -5,7 +5,7 @@ title: "Rancher K3k Addon"
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/advanced/addons/rancher-k3k"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/advanced/addons/rancher-k3k"/>
 </head>
 
 :::note
@@ -19,6 +19,10 @@ The **rancher-k3k** add-on allows you to run Rancher as a workload on the underl
 The add-on runs a nested K3s cluster in the **rancher-k3k** namespace and deploys Rancher to this cluster.
 
 During the installation, the ingress for Rancher is synced to the Harvester cluster, allowing end users to access Rancher.
+
+## Prerequisite: Kubernetes default StorageClass
+
+The supplied `rancher-k3k` configuration uses the Kubernetes default StorageClass for persistent volumes. Harvester rejects attempts to enable `rancher-k3k` with that configuration if no default StorageClass exists. If you skipped the Longhorn default disk, [configure storage after installation](../csidriver.md#install-without-a-longhorn-default-disk) and make a suitable StorageClass the Kubernetes default first.
 
 ## Installing the Add-on
 
@@ -65,7 +69,6 @@ spec:
     k3kCluster:
       servers: 1
       version: v1.35.4-k3s1
-      storageClassName: "harvester-longhorn"
   version: 1.10.0
 ```
 

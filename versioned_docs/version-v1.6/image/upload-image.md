@@ -82,6 +82,12 @@ resource "harvester_image" "opensuse154" {
 </TabItem>
 </Tabs>
 
+#### Image Size Detection
+
+For URL imports that use the Containerized Data Importer (CDI) backend, Harvester reads the download size from the `Content-Length` header in the HTTP `HEAD` response. If the header is missing, the import fails with `Content-Length is not found in the header`.
+
+If the URL import fails, download the image and [upload it](#upload-images-via-local-file) with the **File** option.
+
 ### Upload Images via Local File
 
 Currently, qcow2, raw, and ISO images are supported.

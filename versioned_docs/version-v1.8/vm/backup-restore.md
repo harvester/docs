@@ -26,7 +26,7 @@ VM backups are created from the **Virtual Machines** page. The VM backup volumes
 
 A backup target must be set up. For more information, see [Configure Backup Target](#configure-backup-target). If the backup target has not been set, you’ll be prompted with a message to do so.
 
-Backup support is currently limited to Longhorn volumes. Harvester is unable to create backups of volumes in external storage.
+Backup support is currently limited to Longhorn V1 Data Engine volumes. Harvester is unable to create backups of volumes in external storage.
 
 :::
 
@@ -103,9 +103,9 @@ The restored virtual machine retains the machine ID of the original virtual mach
 
 :::caution
 
-Starting with v1.7.0, Harvester supports backups and snapshots for Longhorn V2 volumes.
+Harvester does not support VM backups if any volume uses Longhorn V2. VM backups remain supported for virtual machines that use only Longhorn V1 volumes. Use [local VM snapshots](#vm-snapshot--restore) for virtual machines with Longhorn V2 volumes.
 
-However, deleting the latest backup of a virtual machine or enabling the Longhorn setting [Auto Cleanup Snapshot When Delete Backup](https://longhorn.io/docs/1.10.1/references/settings/#auto-cleanup-snapshot-when-delete-backup) blocks all subsequent operations on related volumes. This is a [known Longhorn issue](https://github.com/longhorn/longhorn/issues/9064) that affects operations such as volume snapshots, backups, and live migration.
+For Longhorn V2 volumes, deleting the latest backup of a virtual machine or enabling the Longhorn setting [Auto Cleanup Snapshot When Delete Backup](https://longhorn.io/docs/1.10.1/references/settings/#auto-cleanup-snapshot-when-delete-backup) blocks all subsequent operations on related volumes. This is a [known Longhorn issue](https://github.com/longhorn/longhorn/issues/9064) that affects operations such as volume snapshots, backups, and live migration.
 
 No viable workaround is currently available. Resolving the blocked state requires deleting the affected volume to restore Longhorn Manager functionality.
 
@@ -143,7 +143,7 @@ Users can now restore a new VM on another cluster by leveraging the VM metadata 
 
 #### Prerequisites
 
-- v1.4.0 and later: The controller automatically syncs the virtual machine images with the new cluster, except when a virtual machine image with the same name or display name already exists on the new cluster.
+- v1.4.0 and later: Harvester can automatically back up VMImages to the remote backup target. Both the backup and restore clusters must be running Harvester v1.4.0 or later, and should not have VMImages with duplicate names or display names; sync is skipped for a VMImage if one already exists with the same name or display name. The controller also syncs each VMImage's associated StorageClass. The backup target Refresh Interval setting affects how frequently Harvester discovers existing VMBackups and VMImages from the remote backup target. See [Configure Backup Target](#configure-backup-target).
 
 - Earlier than v1.4.0: You must upload and configure the virtual machine images on the new cluster. Ensure that the image names and configuration are identical so that the virtual machines can be restored. For more information, see [Upload the same VM images to a new cluster](#upload-the-same-vm-images-to-a-new-cluster).
 
@@ -253,7 +253,7 @@ VM snapshots may encounter a `filesystem freeze failed` error when performed on 
 
 :::caution
 
-Starting with v1.7.0, Harvester supports backups and snapshots for Longhorn V2 volumes.
+Starting with v1.7.0, Harvester supports local VM snapshots for Longhorn V2 volumes.
 
 However, deleting the latest snapshot of a virtual machine blocks all subsequent operations on related volumes. This is a [known Longhorn issue](https://github.com/longhorn/longhorn/issues/9064) that affects operations such as volume snapshots, backups, and live migration.
 No viable workaround is currently available. Resolving the blocked state requires deleting the affected volume to restore Longhorn Manager functionality.

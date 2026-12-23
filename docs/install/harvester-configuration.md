@@ -12,7 +12,7 @@ description: Harvester configuration file can be provided during manual or autom
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/install/harvester-configuration"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/install/harvester-configuration"/>
 </head>
 
 ## Configuration Example
@@ -441,7 +441,7 @@ see [Settings/http-proxy](../advanced/settings.md#http-proxy).
 
 #### Definition
 
-Labels to be added to this Node.
+Specifies the labels to add to this node. If you use the `topology.kubernetes.io/zone` label to spread management nodes across zones, the witness node must also be assigned a zone label. For details, see [Witness Nodes and Topology Zones](../advanced/witness.md#witness-nodes-and-topology-zones).
 
 #### Example
 
@@ -579,11 +579,23 @@ This IP must be within the range defined by the `cluster_service_cidr` setting.
 
 :::
 
+For [dual-stack IPv4-first](../networking/dual-stack.md) installations (experimental), specify an IPv4 address followed by an IPv6 address, separated by a comma. Each address must be within the service CIDR of the same address family. The default value is `10.53.0.10,fd53::a`.
+
 **Example**:
 
 ```yaml
 install:
   cluster_dns: 172.16.0.10
+```
+
+**Example (dual-stack)**:
+
+```yaml
+install:
+  ip_families:
+    - IPv4
+    - IPv6
+  cluster_dns: 10.53.0.10,fd53::a
 ```
 
 ### `install.cluster_pod_cidr`
@@ -592,11 +604,23 @@ install:
 
 Use this setting to override the default pod CIDR (`10.52.0.0/16`).
 
+For [dual-stack IPv4-first](../networking/dual-stack.md) installations (experimental), specify an IPv4 CIDR followed by an IPv6 CIDR, separated by a comma. The IPv6-first order is not supported. The default value is `10.52.0.0/16,fd52::/56`.
+
 **Example**:
 
 ```yaml
 install:
   cluster_pod_cidr: 172.16.0.0/16
+```
+
+**Example (dual-stack)**:
+
+```yaml
+install:
+  ip_families:
+    - IPv4
+    - IPv6
+  cluster_pod_cidr: 10.52.0.0/16,fd52::/56
 ```
 
 ### `install.cluster_service_cidr`
@@ -611,11 +635,23 @@ If you change this CIDR, you must ensure that the cluster DNS IP (`install.clust
 
 :::
 
+For [dual-stack IPv4-first](../networking/dual-stack.md) installations (experimental), specify an IPv4 CIDR followed by an IPv6 CIDR, separated by a comma. The IPv6-first order is not supported. The default value is `10.53.0.0/16,fd53::/112`.
+
 **Example**:
 
 ```yaml
 install:
   cluster_service_cidr: 172.22.0.0/16
+```
+
+**Example (dual-stack)**:
+
+```yaml
+install:
+  ip_families:
+    - IPv4
+    - IPv6
+  cluster_service_cidr: 10.53.0.0/16,fd53::/112
 ```
 
 ### `install.cordoned`
@@ -658,6 +694,27 @@ When installing via PXE, use `/dev/disk/by-id/$id` or `/dev/disk/by-path/$path` 
 ```yaml
 install:
   data_disk: /dev/sdb
+```
+
+### `install.skipLonghornDefaultDisk`
+
+**Versions**: v1.10.0 and later
+
+**Definition**: Fresh-install-only setting that skips automatic creation of the Longhorn default disk.
+
+**Default value**: `false`
+
+**Supported values**: `true` or `false`
+
+When set to `true`, Harvester does not create or mount `HARV_LH_DEFAULT`. The remaining capacity on the installation disk is assigned to `COS_PERSISTENT`. Longhorn workloads and CRDs remain installed, but Harvester does not create `harvester-longhorn` or `vmstate-persistence`. The `data_disk` setting must be omitted; Harvester must not use or format that disk.
+
+This setting does not repartition existing nodes, change existing Longhorn disks, or convert an existing cluster. Configure a Longhorn or external CSI StorageClass after installation before using storage-dependent features. For more information, see [Third-Party Storage Support](../advanced/csidriver.md).
+
+**Example**:
+
+```yaml
+install:
+  skipLonghornDefaultDisk: true
 ```
 
 ### `install.debug`
@@ -741,6 +798,44 @@ install:
   harvester:
     storage_class:
       replica_count: 1
+```
+
+### `install.ip_families`
+
+**Versions**: v1.10.0 and later
+
+**Definition**: IP address families used by the node. Use this setting to install a [dual-stack IPv4-first](../networking/dual-stack.md) node.
+
+:::note
+
+Dual-stack IPv4-first networking is an *experimental* feature. For information about feature maturity, see [Feature Labels](../getting-started/document-conventions.md#feature-labels).
+
+:::
+
+**Default value**: `[IPv4]` (IPv4-only). If the setting is omitted or empty, the installer treats the installation as IPv4-only.
+
+**Supported values**:
+
+- `[IPv4]`: IPv4-only (single-stack)
+- `[IPv4, IPv6]`: Dual-stack with IPv4 as the primary family
+
+IPv6-first (`[IPv6, IPv4]`) and IPv6-only (`[IPv6]`) are not supported.
+
+When you set `[IPv4, IPv6]`:
+
+- IPv6 is enabled at the kernel level and on the management interface. The IPv6 address of the management interface is always assigned dynamically using SLAAC or DHCPv6, even when `install.management_interface.method` is `static`.
+- [`install.cluster_pod_cidr`](#installcluster_pod_cidr), [`install.cluster_service_cidr`](#installcluster_service_cidr), and [`install.cluster_dns`](#installcluster_dns) must each specify an IPv4 value followed by an IPv6 value if you override the defaults.
+- The Harvester Services use `ipFamilyPolicy: PreferDualStack`.
+
+You must use the same setting for all nodes in the cluster.
+
+**Example**:
+
+```yaml
+install:
+  ip_families:
+    - IPv4
+    - IPv6
 ```
 
 ### `install.iso_url`
@@ -842,7 +937,7 @@ install:
 - `default`: Allows a node to function as a management node or a worker node.
 - `management`: Allows a node to be prioritized when Harvester promotes nodes to management nodes.
 - `worker`: Restricts a node to being a worker node (never promoted to management node) in a specific cluster.
-- `witness`: Restricts a node to being a witness node (only functions as an etcd node) in a specific cluster.
+- `witness`: Restricts a node to acting as a witness node (functioning only as an etcd node) in a specific cluster. If you use zone labels in the cluster, the witness node must be assigned its own zone label. For more information, see [Witness Nodes and Topology Zones](../advanced/witness.md#witness-nodes-and-topology-zones).
 
 ### `install.silent`
 

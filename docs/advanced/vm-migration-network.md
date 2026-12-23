@@ -120,6 +120,12 @@ The following occur once the `vm-migration-network` setting is applied:
 - Harvester creates a new `NetworkAttachmentDefinition` and updates the KubeVirt configuration.
 - KubeVirt restarts all `virt-handler` pods to apply the new network configuration.
 
+### Dual-Stack VM Migration Network
+
+_Available as of v1.10.0_
+
+On a dual-stack cluster, you can add an IPv6 range to this setting (experimental). The fields, rules, and examples are the same for the storage, VM migration, and RWX networks. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
+
 ### Post-Configuration Steps
 
 1. Verify that the setting's status is `True` and the type is `configured` using the following command:

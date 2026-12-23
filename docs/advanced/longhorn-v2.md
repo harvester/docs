@@ -23,7 +23,7 @@ The Longhorn V2 Data Engine is a **Technical Preview** feature. Explore the feat
 Every node with an active Longhorn V2 Data Engine requires the following dedicated resources:
 
 - 2 CPU cores for use by the Longhorn instance-manager pod
-- 2 GiB RAM (allocated as 1024 × 2 MiB huge pages)
+- 2 GiB RAM (allocated as 1024 × 2 MiB hugepages)
 - At least one local NVMe disk for data storage
 
 ## Limitations
@@ -42,9 +42,11 @@ The Longhorn V2 Data Engine is only available for newly created volumes and imag
 
 1. Set `longhorn-v2-data-engine-enabled` to `true`.
 
-  Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine, and attempts to allocate 1024 × 2 MiB-sized huge pages (for example, 2 GiB of RAM) on all nodes. 
+  Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine and attempts to allocate 1024 × 2 MiB hugepages (totaling 2 GiB of RAM) on all nodes.
 
-  Changing this setting automatically restarts RKE2 on all nodes but does not affect running virtual machine workloads.
+  Hugepage allocation automatically restarts RKE2 on all nodes but does not affect running virtual machine workloads.
+
+  Starting with v1.10.0, disabling a previously enabled Longhorn V2 Data Engine does not automatically deallocate hugepages. Hugepages must be deallocated manually if required. For more information, see [Allocating and Deallocating Static Hugepages](../host/host.md#allocating-and-deallocating-static-hugepages).
 
   :::tip
 
@@ -80,6 +82,20 @@ The Longhorn V2 Data Engine is only available for newly created volumes and imag
    - When creating images on the **Images** screen
 
   Volumes and images created using the new StorageClass are backed by the Longhorn V2 Data Engine.
+
+## Backing Up Virtual Machines
+
+:::caution
+
+The Longhorn V2 Data Engine remains a **Technical Preview** feature in Harvester v1.10 and is not generally available (GA).
+
+:::
+
+Harvester supports only [local VM snapshots](../vm/backup-restore.md#vm-snapshot--restore) for virtual machines with any Longhorn V2 volume. Requests to create VM backups for these virtual machines are rejected.
+
+Virtual machines using only Longhorn V1 volumes can still use **Native** backups. For compatible third-party CSI storage, use [third-party backup and restore](../vm/backup-restore.md#restic-and-kopia-backups).
+
+Local snapshots remain in the cluster and are not copied to a backup target.
 
 ## CPU Core Configuration with CPU-Pinned VMs
 

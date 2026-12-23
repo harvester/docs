@@ -15,7 +15,7 @@ description: Starting from version `0.2.0`, Harvester can be installed automatic
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/install/pxe-boot-install"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/install/pxe-boot-install"/>
 </head>
 
 Starting from version `0.2.0`, Harvester can be installed automatically. This document provides an example to do an automatic installation with PXE boot.
@@ -345,7 +345,7 @@ For more information about Harvester configuration, please refer to the [Harvest
 
 By default, the first node will be the management node of the cluster. When there are 3 nodes, the other 2 nodes added first are automatically promoted to management nodes to form an HA cluster.
 
-If you want to promote management nodes from different zones, you can add the node label `topology.kubernetes.io/zone` in the [os.labels](./harvester-configuration.md#oslabels) config. In this case, at least three different zones are required.
+To spread management nodes across zones, apply the `topology.kubernetes.io/zone` label to the nodes (for example, using [os.labels](./harvester-configuration.md#oslabels)). In this scenario, at least three distinct zones are required, and the witness node must be assigned to its own zone. If the witness node lacks a zone label, promotion will not start for the second management node or the witness node. For more information, see [Witness Nodes and Topology Zones](../advanced/witness.md#witness-nodes-and-topology-zones).
 
 Users can also provide configuration via kernel parameters. For example, to specify the `CREATE` install mode, users can pass the `harvester.install.mode=create` kernel parameter when booting. Values passed through kernel parameters have higher priority than values specified in the config file.
 
@@ -487,6 +487,18 @@ The installer does not preload images during installation and instead pulls all 
 ### `harvester.install.mode=install` 
 
 Automatically starts the installer in install mode at boot. 
+
+### `harvester.install.skipLonghornDefaultDisk=true`
+
+Skips automatic creation of the Longhorn default disk during a fresh installation. This parameter has the same effect as [`install.skipLonghornDefaultDisk`](./harvester-configuration.md#installskiplonghorndefaultdisk). Do not provide `data_disk` when using this parameter; Harvester must not use or format that disk.
+
+For example, append the parameter to an automatic-install kernel command:
+
+```
+kernel harvester-<version>-vmlinuz ip=dhcp net.ifnames=1 rd.cos.disable rd.noverifyssl console=tty1 root=live:http://10.100.0.10/harvester/rootfs.squashfs harvester.install.automatic=true harvester.install.config_url=http://10.100.0.10/harvester/config-create.yaml harvester.install.skipLonghornDefaultDisk=true
+```
+
+Kernel parameters have higher priority than values in the Harvester configuration file.
 
 ### `console=tty1` 
 

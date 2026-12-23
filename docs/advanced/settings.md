@@ -76,7 +76,7 @@ Use the field `expiringInHours` to specify the validity period of each certifica
 
 For more information, see the **Certificate Rotation** section of the [Rancher](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/manage-clusters/rotate-certificates) and [RKE2](https://docs.rke2.io/advanced#certificate-rotation) documentation.
 
-If your certificates have expired, you can [rotate them manually](../host/host.md#rotate-expiring-certificates).
+If your certificates have expired, you can [rotate them manually](../host/host.md#rotate-expired-certificates).
 
 **Default value**: `{"enable":false,"expiringInHours":240}`
 
@@ -108,6 +108,12 @@ For more information, see the [Longhorn documentation](https://longhorn.io/docs/
   "virtualHostedStyle": false
 }
 ```
+
+Starting with v1.10.0, S3 backup targets support the following fields for [third-party backup and restore](../vm/backup-restore.md#restic-and-kopia-backups):
+
+- `thirdPartyBackupEnabled`: Enables Restic and Kopia backups. The default value is `false`.
+- `thirdPartyRepositoryPassword`: The password that Restic and Kopia use to encrypt backups. This field is required when `thirdPartyBackupEnabled` is `true`. Harvester stores the password and removes it from the setting value. For more information, see [Repository Password](../vm/backup-restore.md#repository-password).
+- `kopiaGCEnabled`: Enables scheduled Kopia maintenance, which removes unused data from the Kopia repository. The default value is `false`.
 
 ### `cluster-pod-security-standard`
 
@@ -204,7 +210,7 @@ For security purposes, Harvester automatically removes the username and password
 You must configure the following information before using features related to backups and snapshots:
 
 - Provisioner for the installed third-party CSI driver
-- `volumeSnapshotClassName`: Name of the `VolumeSnapshotClass` used to create volume snapshots or VM snapshots.
+- `volumeSnapshotClassName`: Name of the `VolumeSnapshotClass` used to create volume snapshots, virtual machine snapshots, and Restic and Kopia backups.
 - `backupVolumeSnapshotClassName`: Name of the `VolumeSnapshotClass` used to create VM backups.
 
 **Default value**:
@@ -432,9 +438,11 @@ debug
 
 **Definition**: Setting that enables and disables the Longhorn V2 Data Engine.
 
-When set to `true`, Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine, and attempts to allocate 1024 × 2 MiB-sized huge pages (for example, 2 GiB of RAM) on all nodes.
+When this setting is set to `true`, Harvester automatically loads the kernel modules required by the Longhorn V2 Data Engine and attempts to allocate 1024 × 2 MiB hugepages (totaling 2 GiB of RAM) on all nodes.
 
-Changing this setting automatically restarts RKE2 on all nodes but does not affect running virtual machine workloads.
+When the hugepage allocation changes, RKE2 automatically restarts on each affected node after the requested allocation is reached. This does not affect running virtual machine workloads.
+
+Starting with v1.10.0, disabling a previously enabled Longhorn V2 Data Engine does not automatically deallocate hugepages. Hugepages must be deallocated manually if required. For more information, see [Allocating and Deallocating Static Hugepages](../host/host.md#allocating-and-deallocating-static-hugepages).
 
 :::tip
 
@@ -506,6 +514,8 @@ You can define NTP servers during [installation](../install/harvester-configurat
 Changes to the server address list are applied to all nodes.
 
 :::
+
+In v1.10.0 and later, the list can contain hostnames, IPv4 addresses, and IPv6 addresses (for example, `2001:db8::1`), which allows you to use NTP servers on [dual-stack](../networking/dual-stack.md) networks. Duplicate entries are removed automatically, and the order of the remaining entries is preserved because the first server that responds is used.
 
 **Default value**: ""
 
@@ -751,10 +761,7 @@ Changing this setting restarts all `longhorn-csi-plugin` pods, which temporarily
   - `clusterNetwork`: Cluster network to use (must be pre-configured).
   - `range`: IPv4 CIDR range for RWX network IPs.
   - `exclude`: (Optional) List of IP addresses or ranges to exclude from allocation.
-- `hostIPRange`: (Optional, v1.10.0 and later) IPv4 CIDR range for stable host IPs on the RWX network. Each non-witness node receives one IP from this range; therefore, the range must contain at least one address per non-witness node. You must set this field together with `vipRange`.
-- `vipRange`: (Optional, v1.10.0 and later) IPv4 CIDR range for stable NFS virtual IPs. Each non-migratable RWX volume receives one VIP from this range. This range must not overlap with `hostIPRange` or the `exclude` entries, and you must set it together with `hostIPRange`.
-
-Setting `hostIPRange` and `vipRange` requires a VLAN ID from `1` to `4094`. While both fields are set, the only allowed change to this setting is removing them. For more information, see [Stable NFS Endpoints for RWX Volumes](./rwxnetwork.md#stable-nfs-endpoints-for-rwx-volumes).
+  - `rangeV6`, `rangeV6Start`, `rangeV6End`: (Optional, experimental) IPv6 range of the RWX network. Available as of v1.10.0 on dual-stack clusters only. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
 
 ### `server-version`
 
@@ -845,6 +852,8 @@ Specify an IP range in the IPv4 CIDR format. The number of IPs must be four time
   "range": "192.168.0.0/24"
 }
 ```
+
+**Dual-stack (experimental)**: In v1.10.0 and later, on a [dual-stack cluster](../networking/dual-stack.md), you can also specify the optional fields `rangeV6`, `rangeV6Start`, and `rangeV6End`. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
 
 ### `support-bundle-image`
 
@@ -1047,6 +1056,55 @@ When generating a support bundle, Harvester creates a ZIP file with the naming f
 **Notes**:
 
 The value can be set through environment variables and is used to help identify support bundles from specific clusters or environments.
+
+### `third-party-backup-config`
+
+**Versions**: v1.10.0 and later
+
+**Definition**: Resource and concurrency configuration for the [third-party backup and restore](../vm/backup-restore.md#restic-and-kopia-backups) jobs.
+
+Harvester applies this configuration to the Restic and Kopia backup and restore jobs. The resource fields also apply to the Kopia maintenance jobs. The value contains a `restic` object and a `kopia` object. Omitted fields use their default values, and an empty value resets the configuration to the defaults.
+
+:::note
+
+Harvester rejects changes to this setting while a Restic or Kopia backup or restore is being created or deleted.
+
+:::
+
+**Default value**: `{"restic":{"memoryRequest":"1Gi","memoryLimit":"4Gi","cacheSize":"2Gi","maxConcurrentJobs":5,"ephemeralRequest":"512Mi","ephemeralLimit":"3Gi","noCache":false},"kopia":{"memoryRequest":"1Gi","memoryLimit":"4Gi","cacheSize":"2Gi","maxConcurrentJobs":5,"ephemeralRequest":"512Mi","ephemeralLimit":"3Gi"}}`
+
+**Supported fields**:
+
+The following fields are available in both the `restic` and `kopia` objects, except where noted:
+
+| Field | Default Value | Description |
+| --- | --- | --- |
+| `memoryRequest` | `1Gi` | Memory request for each job. |
+| `memoryLimit` | `4Gi` | Memory limit for each job. The value must be equal to or greater than `memoryRequest`. |
+| `ephemeralRequest` | `512Mi` | Ephemeral storage request for each job. |
+| `ephemeralLimit` | `3Gi` | Ephemeral storage limit for each job. The value must be equal to or greater than `ephemeralRequest`. |
+| `cacheSize` | `2Gi` | Size of the local cache for each job. The value must be less than `ephemeralLimit`. For Kopia, the minimum value is `8Mi`. |
+| `maxConcurrentJobs` | `5` | Maximum number of jobs for the engine that can run simultaneously in the cluster. Additional jobs wait until a running job completes. Set this field to `0` to remove the limit. |
+| `noCache` | `false` | Restic only. Disables the local cache. |
+
+The memory, ephemeral storage, and cache values are Kubernetes quantities (for example, `512Mi` or `2Gi`) and must be greater than zero.
+
+**Example**:
+
+Copy the following JSON payload, modify the fields as necessary, and save the setting.
+
+```json
+{
+  "restic": {
+    "memoryLimit": "8Gi",
+    "maxConcurrentJobs": 3
+  },
+  "kopia": {
+    "cacheSize": "1Gi",
+    "maxConcurrentJobs": 3
+  }
+}
+```
 
 ### `traefik-default-tls-options`
 
@@ -1304,6 +1362,8 @@ Specify an IP range in the IPv4 CIDR format. The number of IP addresses must be 
   "range": "192.168.1.0/24"
 }
 ```
+
+**Dual-stack (experimental)**: In v1.10.0 and later, on a [dual-stack cluster](../networking/dual-stack.md), you can also specify the optional fields `rangeV6`, `rangeV6Start`, and `rangeV6End`. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
 
 ### `volume-snapshot-class`
 

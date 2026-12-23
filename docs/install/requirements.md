@@ -9,7 +9,7 @@ description: Outline the Harvester installation requirements
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/install/requirements"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/install/requirements"/>
 </head>
 
 As an HCI solution on bare metal servers, there are minimum node hardware and network requirements for installing and running Harvester.
@@ -26,11 +26,14 @@ Harvester nodes have the following hardware requirements and recommendations for
 | :--- | :--- | :--- |
 | CPU | ARM64 or x86_64 (with hardware-assisted virtualization); 8 cores minimum | ARM64 or x86_64 (with hardware-assisted virtualization); 16 cores minimum |
 | Memory | 32 GB minimum | 64 GB minimum |
-| Disk capacity	| 250 GB minimum (180 GB minimum for [witness nodes](../advanced/witness.md) or when using multiple disks) | 500 GB minimum, 1 TB or more recommended |
+| Disk capacity — create Longhorn default disk | 250 GiB minimum for a single-disk installation | **500 GB minimum**, 1 TB or more recommended |
+| Disk capacity — [skip Longhorn default disk](./iso-install.md#longhorn-default-disk) | **180 GiB minimum** for the installation disk | **180 GiB minimum** for the installation disk; size workload storage separately |
 | Disk performance | 5,000+ random IOPS per disk (SSD/NVMe); management node storage must meet [etcd](https://support.scc.suse.com/s/kb/360045276411) speed requirements. Only local disks and hardware RAID are supported. | 5,000+ random IOPS per disk (SSD/NVMe); management node storage must meet [etcd](https://support.scc.suse.com/s/kb/360045276411) speed requirements. Only local disks and hardware RAID are supported. |
 | Network card count | Management cluster network: 1 NIC required, 2 NICs recommended; VM workload network: 1 NIC required, at least 2 NICs recommended (does not apply to the [witness node](../advanced/witness.md)) | Management cluster network: 1 NIC required, 2 NICs recommended; VM workload network: 1 NIC required, at least 2 NICs recommended (does not apply to the [witness node](../advanced/witness.md)) |
 | Network card speed | 1 Gbps Ethernet minimum | 10 Gbps Ethernet minimum |
 | Network switch | Port trunking for VLAN support | Port trunking for VLAN support |
+
+The installer also accepts an installation disk of at least **180 GiB** for [witness nodes](../advanced/witness.md) and multiple-disk installations.
 
 :::info important
 

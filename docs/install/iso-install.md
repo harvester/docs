@@ -13,7 +13,7 @@ description: To get the Harvester ISO, download it from the Github releases. Dur
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/install/index"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/install/index"/>
 </head>
 
 Harvester ships as a bootable appliance image, you can install it directly on a bare metal server with the ISO image. To get the ISO image, download **💿 harvester-v1.x.x-amd64.iso** from the [Harvester releases](https://github.com/harvester/harvester/releases) page.
@@ -50,9 +50,7 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
 
 	- `Install Harvester binaries only`: If you choose this option, additional setup is required after the first bootup.
 
-	:::info
-	When there are 3 nodes, the other 2 nodes added first are automatically promoted to management nodes to form an HA cluster. If you want to promote management nodes from different zones, you can add the node label `topology.kubernetes.io/zone` in the [os.labels](./harvester-configuration.md#oslabels) config by providing a URL of [Harvester configuration](./harvester-configuration.md) on the customize the host step. In this case, at least three different zones are required.
-	:::
+	When there are three nodes, the two additional nodes are automatically promoted to management nodes to form a High Availability (HA) cluster. To spread management nodes across zones, apply the `topology.kubernetes.io/zone` label to the nodes (for example, using [os.labels](./harvester-configuration.md#oslabels) in the [Harvester configuration](./harvester-configuration.md)). In this scenario, at least three distinct zones are required, and the witness node must be assigned to its own zone. For more information, see [Witness Nodes and Topology Zones](../advanced/witness.md#witness-nodes-and-topology-zones).
 
 1. Choose a role for the node. You are required to perform this step if you selected the installation mode `Join an existing Harvester cluster`.
 
@@ -60,20 +58,41 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
 
 	- `Default Role`: Allows a node to function as a management node or a worker node. This role does not have any specific privileges or restrictions.
 	- `Management Role`: Allows a node to be prioritized when Harvester promotes nodes to management nodes.
-	- `Witness Role`: Restricts a node to being a witness node (only functions as an etcd node) in a specific cluster.
+	- `Witness Role`: Restricts a node to acting as a witness node (functioning only as an etcd node) in a specific cluster. If you use zone labels, the witness node must be assigned its own zone label; otherwise, promotion will not start for the second management node or the witness node. For more information, see [Witness Nodes and Topology Zones](../advanced/witness.md#witness-nodes-and-topology-zones).
 	- `Worker Role`: Restricts a node to being a worker node (never promoted to management node) in a specific cluster.
 
 1. Configure and confirm a `Password` to access the node. The default SSH user is `rancher`.
 
 	![config-password.png](/img/v1.2/install/config-password.png)
 
-1. Choose the installation disk you want to install the Harvester cluster on and the data disk you want to store VM data on.
+1. Choose the installation disk and configure the Longhorn default disk.
 
-	![choose-installation-target-data-disk.png](/img/v1.2/install/choose-installation-target-data-disk.png)
+   ![Installation disk selection with Create default disk selected and the Data disk field visible](/img/v1.10/install/create-longhorn-default-disk.png)
 
-	- `Installation disk`: The disk to install the Harvester cluster on.
-	- `Data disk`: The disk to store VM data on. Choosing a separate disk to store VM data is recommended. Not applicable for witness nodes.
-	- `Persistent size`: If you only have one disk or use the same disk for both OS and VM data, you need to configure persistent partition size to store system packages and container images. The default and minimum persistent partition size is 150 GiB. You can specify a size like 200Gi or 153600Mi.
+   - **Installation disk**: The disk on which to install Harvester.
+   - **Longhorn default disk**: Select **Create default disk** (the default) to preserve the existing installation profile, or **Skip default disk** to configure storage after installation.
+   - **Data disk**: The disk on which to store VM data when you create a Longhorn default disk. Choosing a separate disk is recommended. This field is hidden for witness nodes and when you select **Skip default disk**.
+   - **Persistent size**: When you use the same disk for the OS and VM data, this field sets the size of the partition for system packages and container images. The default and minimum are 150 GiB. You can specify a size such as `200Gi` or `153600Mi`.
+
+   ### Longhorn default disk
+
+   :::important
+
+   For a fresh single-disk installation:
+
+   - **Skip default disk**: **180 GiB** minimum.
+   - **Create default disk** (default): **250 GiB** minimum.
+
+   :::
+
+   Skipping the Longhorn default disk is a fresh-install-only option. It does not remove Longhorn workloads or CRDs. Configure suitable storage before enabling features that require it. For more information, see [Third-Party Storage Support](../advanced/csidriver.md).
+
+   | Installation profile | Disk layout |
+   | --- | --- |
+   | **Create default disk** (default) | Harvester creates `HARV_LH_DEFAULT` on the installation disk, or formats the selected **Data disk**, for Longhorn storage. A single-disk installation requires at least 250 GiB. |
+   | **Skip default disk** | Harvester does not create or mount `HARV_LH_DEFAULT`, and does not use or format a **Data disk**. The remaining capacity on the installation disk is assigned to `COS_PERSISTENT`, which has a 150 GiB minimum. This profile requires at least 180 GiB. |
+
+   ![Installation disk selection with Skip default disk selected and the Data disk field hidden](/img/v1.10/install/skip-longhorn-default-disk.png)
 
 1. Configure the `HostName` of the node.
 
@@ -100,6 +119,16 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
 	The default MTU value of the bonded NIC is `1500`. If you require a different MTU value, configure the [`install.management_interface`](./harvester-configuration.md#installmanagement_interface) setting in a Harvester configuration file per following step.
 	:::
 
+	:::note
+
+	**Dual-stack (experimental)**: Use the **Network type** field to choose between **IPv4 only** (default) and **IPv4,IPv6 (dual-stack, IPv4-first)**. The network must provide IPv6 addresses through SLAAC or DHCPv6. The IPv6 address of the management interface is always assigned dynamically, even when you use a static IPv4 address. When you choose dual-stack, the installer displays a warning; press **Enter** again to confirm. You must choose the same network type on all nodes in the cluster. On the final confirmation screen, a dual-stack installation lists `ip_families` with the values `IPv4` and `IPv6`, together with the dual-stack `cluster_dns`, `cluster_pod_cidr`, and `cluster_service_cidr` values. For more information, see [Dual-Stack IPv4-First Networking](../networking/dual-stack.md).
+
+	:::
+
+	![Network type field with the IPv4,IPv6 (dual-stack, IPv4-first) option selected](/img/v1.10/install/dual-stack-network-type.png)
+
+	![Experimental warning that is displayed when dual-stack networking is selected](/img/v1.10/install/dual-stack-experimental-warning.png)
+
 1. (Optional) Configure the CIDRs for the cluster pods and services.
 
     If you want to use the default values, leave the fields blank.
@@ -119,6 +148,10 @@ The following [video](https://youtu.be/X0VIGZ_lExQ) shows a quick overview of an
     - **Pod CIDR**: 172.16.0.0/16
     - **Service CIDR**: 172.22.0.0/16
     - **Cluster DNS IP**: 172.22.0.10
+
+    If you selected the dual-stack network type, the fields are pre-filled with IPv4,IPv6 values (`10.52.0.0/16,fd52::/56`, `10.53.0.0/16,fd53::/112`, and `10.53.0.10,fd53::a`). Enter an IPv4 value followed by an IPv6 value, separated by a comma. IPv6-first values are rejected.
+
+    ![Cluster network fields pre-filled with dual-stack values](/img/v1.10/install/dual-stack-cluster-network.png)
 
 1. (Optional) Configure the `DNS Servers`. Use commas as a delimiter to add more DNS servers. Leave it blank to use the default DNS server.
 

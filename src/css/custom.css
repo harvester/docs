@@ -67,6 +67,11 @@ h1, h2, h3, h4, h5, h6 {
   font-family: 'Poppins', sans-serif;
 }
 
+/* Match the space above a top-level Markdown h3 inside the ISO disk-selection step. */
+.markdown li > #longhorn-default-disk {
+  margin-top: calc(var(--ifm-h3-vertical-rhythm-top) * var(--ifm-leading));
+}
+
 code {
   font-family: 'Space Mono', monospace;
 }

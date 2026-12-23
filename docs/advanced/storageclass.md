@@ -5,7 +5,7 @@ title: "StorageClass"
 ---
 
 <head>
-  <link rel="canonical" href="https://docs.harvesterhci.io/v1.9/advanced/storageclass"/>
+  <link rel="canonical" href="https://docs.harvesterhci.io/v1.10/advanced/storageclass"/>
 </head>
 
 Harvester uses StorageClasses to describe how Longhorn must provision volumes. Longhorn StorageClasses can map to replica policies, node schedule policies, or disk schedule policies created by the cluster administrators. This concept is referred to as *profiles* in other storage systems.
@@ -23,6 +23,14 @@ To avoid this issue, you can perform either of the following actions:
 :::
 
 For information about support for volume provisioning using external container storage interface (CSI) drivers, see [Third-Party Storage Support](../advanced/csidriver.md).
+
+## Kubernetes default StorageClass and installation profiles
+
+A Kubernetes default StorageClass is identified by the `storageclass.kubernetes.io/is-default-class: "true"` annotation. It is not synonymous with Harvester's `harvester-longhorn` StorageClass, which is the Longhorn class that Harvester creates in the default installation profile.
+
+If you install with `install.skipLonghornDefaultDisk: true`, Harvester does not create `harvester-longhorn` or `vmstate-persistence`. Configure a working default StorageClass explicitly for features that require one, and create or configure `vmstate-persistence` before enabling persistent EFI or vTPM state. Harvester does not make an external CSI StorageClass the Kubernetes default for you. For information about installing and configuring an external CSI driver, see [Third-Party Storage Support](../advanced/csidriver.md#install-without-a-longhorn-default-disk).
+
+The `longhorn-static` StorageClass remains for compatibility. Do not use it as a general-purpose replacement for a Kubernetes default StorageClass or for `vmstate-persistence`.
 
 ## Creating a StorageClass
 
