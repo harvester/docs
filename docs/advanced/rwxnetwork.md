@@ -578,9 +578,9 @@ To resolve the issue, perform the following steps:
 
 1. Identify the pods listed in the condition message or in the Warning events.
 
-1. Recreate those pods. For example, delete a `longhorn-csi-plugin` pod so that its DaemonSet recreates it. Because the exclude entries are already applied, the recreated pods get addresses outside the reserved ranges.
+2. Recreate those pods. For example, delete a `longhorn-csi-plugin` pod so that its DaemonSet recreates it. Because the exclude entries are already applied, the recreated pods get addresses outside the reserved ranges.
 
-Once Whereabouts releases the addresses, Harvester continues the configuration automatically.
+After Whereabouts releases the addresses, Harvester automatically resumes the configuration process.
 
 #### HostNetworkConfig Conflict
 
