@@ -1247,19 +1247,41 @@ When the state of the node changes to `Not Ready`, the VM is force deleted and r
 
 When the node becomes unavailable or is powered off, the VM only restarts and does not migrate.
 
+- `enable`: Enables or disables the policy.
 - `period`: Number of seconds Harvester waits before adding the `kubevirt.io/drain` taint to the failed nodes. This option triggers the migration of the virtual machine.
-- `vmMigrationTimeout`: Number of seconds Harvester waits before adding the `node.kubernetes.io/out-of-service` taint to the failed nodes. This option forces cleanup of the orphan resources.
+- `vmMigrationTimeout`: Number of seconds Harvester waits before adding the `node.kubernetes.io/out-of-service` taint to the failed nodes. This option forces cleanup of the orphan resources. If you set this option to `0`, Harvester uses the default value (`180`).
 
 **Default value**: `{"enable":true, "period":15, "vmMigrationTimeout": 180}`
 
 **Example**:
 ```json
 {
-  "enable": "true",
+  "enable": true,
   "period": 15,
   "vmMigrationTimeout": 180
 }
 ```
+
+When a node fails, Harvester restarts the virtual machines on another node in the following stages:
+
+1. Kubernetes changes the state of the node to `Not Ready` after the node stops reporting its status for the duration of the node monitor grace period.
+2. Harvester waits `period` seconds, and then adds the `kubevirt.io/drain` taint to the node.
+3. Harvester waits `vmMigrationTimeout` seconds, and then adds the `node.kubernetes.io/out-of-service` taint to the node. Kubernetes force deletes the virtual machine pods, and the volumes are detached from the failed node.
+4. The virtual machines are rescheduled to available nodes and started.
+
+With the default values, the force cleanup starts about 195 seconds after the state of the node changes to `Not Ready`. The virtual machines are unavailable during this time.
+
+:::tip
+
+If your workloads require shorter downtime when a node fails, decrease the value of `vmMigrationTimeout`. However, a shorter timeout also increases the chance that a temporary network outage causes Harvester to force restart virtual machines on a node that would otherwise recover.
+
+:::
+
+:::caution
+
+Harvester cannot detect whether a `Not Ready` node is powered off or only unreachable. If the node is isolated from the network but still running, the virtual machine might continue to run on that node while Harvester starts it on another node.
+
+:::
 
 ### `vm-migration-network`
 
