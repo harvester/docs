@@ -299,6 +299,8 @@ Now you can create a new StorageClass that you intend to use in your guest Kuber
 
 ## RWX Volumes Support
 
+In Harvester v1.10.0 and later, [enable RWX resilience](../advanced/rwxnetwork.md#enable-rwx-resilience-for-guest-clusters) to give each guest RWX volume a stable NFS address.
+
 ### Prerequisites
 
 - Harvester v1.4 or later is installed on the host cluster.

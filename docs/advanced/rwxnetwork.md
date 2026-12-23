@@ -12,6 +12,8 @@ _Available as of v1.8.0_
 
 Harvester uses Longhorn to provide ReadWriteMany (RWX) volumes for workloads that require shared filesystem access. By default, RWX traffic uses the default Kubernetes pod network. You can configure the [`rwx-network`](./settings.md#rwx-network) setting to either share it with the existing [storage network](./storagenetwork.md), or isolate RWX traffic on a dedicated network for better network bandwidth, performance, and security.
 
+For guest Kubernetes clusters, you can also [enable RWX resilience](#enable-rwx-resilience-for-guest-clusters) to keep the NFS address stable when Longhorn recreates a Share Manager pod.
+
 :::note
 
 - Avoid configuring Longhorn settings directly, as this can result in unexpected or unwanted system behavior.
@@ -174,6 +176,52 @@ value: '{"share-storage-network":false}'
 
 </TabItem>
 </Tabs>
+
+### Enable RWX Resilience for Guest Clusters
+
+_Available as of v1.10.0_
+
+With RWX resilience enabled, each volume gets a stable NFS address through a load balancer. If Longhorn replaces the Share Manager pod, the guest can resume access without remounting the volume.
+
+:::caution
+
+**VLAN IDs 0 and 1 are unsupported for RWX resilience.** Use a VLAN ID from 2 to 4094 on the dedicated RWX network or shared storage network.
+
+:::
+
+1. Stop all workloads that use non-migratable RWX volumes. [Wait for the volumes to detach](#prerequisites). Keep the existing volume claims.
+
+1. On the Harvester cluster, run `kubectl edit settings.harvesterhci.io rwx-network`.
+
+1. Keep your existing network settings and add both fields at the top level of the JSON in `value`. Choose two unused IPv4 ranges within the subnet that do not overlap each other or any `exclude` entries.
+
+   - `hostIPRange` reserves one address per Harvester node, excluding witness nodes.
+   - `vipRange` reserves one virtual IP address (VIP) per non-migratable RWX volume.
+
+   This example uses a dedicated RWX network. If you share the storage network, set `share-storage-network` to `true` and omit `network`.
+
+   ```yaml
+   value: |-
+     {
+       "share-storage-network": false,
+       "network": {
+         "clusterNetwork": "rwx",
+         "vlan": 100,
+         "range": "192.168.100.0/24",
+         "exclude": ["192.168.100.1/32", "192.168.100.16/28"]
+       },
+       "hostIPRange": "192.168.100.240/29",
+       "vipRange": "192.168.100.224/28"
+     }
+   ```
+
+1. Save the setting. Once the [network is ready](#post-configuration-steps), **restart the workloads** so they remount the existing volumes through the load balancer.
+
+1. On the Harvester cluster, verify that each volume's Service has an `EXTERNAL-IP` from `vipRange`.
+
+   ```bash
+   kubectl -n longhorn-system get services -l harvesterhci.io/rwx-vol-service
+   ```
 
 ### Dual-Stack RWX Network
 

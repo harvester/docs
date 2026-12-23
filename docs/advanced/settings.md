@@ -746,6 +746,7 @@ Changing this setting restarts all `longhorn-csi-plugin` pods, which temporarily
   - `range`: IPv4 CIDR range for RWX network IPs.
   - `exclude`: (Optional) List of IP addresses or ranges to exclude from allocation.
   - `rangeV6`, `rangeV6Start`, `rangeV6End`: (Optional, experimental) IPv6 range of the RWX network. Available as of v1.10.0 on dual-stack clusters only. For more information, see [Dual-Stack Storage, VM Migration, and RWX Networks](../networking/dual-stack.md#dual-stack-storage-vm-migration-and-rwx-networks).
+- `hostIPRange` and `vipRange` (optional, v1.10.0 and later) reserve addresses for Harvester nodes and volume load balancers. Set both to [enable RWX resilience for guest clusters](./rwxnetwork.md#enable-rwx-resilience-for-guest-clusters).
 
 ### `server-version`
 
