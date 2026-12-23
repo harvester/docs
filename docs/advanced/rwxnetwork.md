@@ -514,7 +514,7 @@ To change the ranges, the RWX network configuration, or (in share mode) the stor
 
 1. Edit the `rwx-network` setting and remove `hostIPRange` and `vipRange` from the value.
 
-1. Wait for the teardown to complete. Harvester performs the following actions:
+2. Wait for the teardown to complete. During teardown, Harvester performs the following actions:
 
     - Deletes every `rwx-vip-<volume>` Service and its EndpointSlice.
     - Deletes the managed `rwx-network` HostNetworkConfig, which removes the host addresses from the nodes.
