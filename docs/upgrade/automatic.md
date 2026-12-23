@@ -230,6 +230,28 @@ If you submit an Upgrade without specifying a StorageClass or an existing upgrad
 
 The StorageClass must provision a `ReadWriteOnce` (RWO) PVC with `Filesystem` volume mode that remains available while nodes drain. Raw `Block` volumes are not supported for the upgrade repository.
 
+:::caution
+
+**Harvester v1.10 does not reject any unsuitable StorageClass, so check it before you upgrade.** On multi-node clusters, do not use a class with node or disk affinity (such as LVM) for the upgrade repository. The upgrade can remain in **Post-draining** because the repository pod cannot move. Use a class whose volumes can attach to any node, such as Longhorn with at least two replicas. Single-node clusters are not affected.
+
+If an upgrade is already stuck, confirm that the `upgrade-repo` pod cannot be scheduled:
+
+```
+kubectl get pods -n harvester-system | grep upgrade-repo
+kubectl describe pod -n harvester-system <pod>
+```
+
+Continue only if the pod has a `FailedScheduling` event that includes `didn't match PersistentVolume's node affinity`. Then run both commands, replacing `<node>` with the name of the node in **Post-draining**:
+
+```
+kubectl uncordon <node>
+kubectl taint node <node> kubevirt.io/drain-
+```
+
+Workloads scheduled on the node afterward are interrupted when it reboots.
+
+:::
+
 1. Make sure to read the above `caution`.
 
 1. On the Harvester UI **Dashboard** screen, click **Upgrade**.
