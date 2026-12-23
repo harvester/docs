@@ -495,7 +495,7 @@ After setting `hostIPRange` and `vipRange`, verify that the configuration is cor
 
 - **Joining nodes**: When a non-witness node joins the cluster and the cluster network spans it, Harvester assigns it the lowest free address in `hostIPRange`. Nodes that already have an address keep it.
 
-  If `hostIPRange` has no free address, the joining node does not get a host address. The `hostIPsAssigned` condition of the setting changes to `False` with the reason `HostIPRangeExhausted`, and Harvester records a Warning event on the setting. Because the webhook does not run when nodes join, this is the only indication of exhaustion. To resolve the issue, [change the ranges](#change-the-ranges) to a larger `hostIPRange`.
+  If `hostIPRange` has no free address, the joining node does not get a host address. The `hostIPsAssigned` condition of the setting changes to `False` with the reason `HostIPRangeExhausted`, and Harvester records a Warning event on the setting. Because the webhook only validates the ranges when you update the setting, this condition is the only indication of exhaustion when new nodes join. To resolve the issue, [change the ranges](#change-the-ranges) to a larger `hostIPRange`.
 
 - **Removed nodes**: When a node is removed, its host address is released and can be assigned to a node that joins later.
 
