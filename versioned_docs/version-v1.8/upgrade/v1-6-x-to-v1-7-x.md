@@ -365,7 +365,9 @@ The symptoms are easy to misattribute: the backing pods are healthy, MetalLB rep
 
 This issue affects clusters that use a Layer 2 load balancer (such as MetalLB in L2 mode) together with bridge-mode VM networks on the management bridge.
 
-To address the issue, re-establish MAC address pinning under NetworkManager. The following steps install a NetworkManager dispatcher script that re-pins `mgmt-br` to the bond MAC address on every network event, and persist it with an `/oem` configuration file so that it survives reboots and upgrades.
+To address the issue, re-establish MAC address pinning under NetworkManager. The following steps install a NetworkManager dispatcher script that sets the `mgmt-br` MAC address explicitly to the bond MAC address, and persist it with an `/oem` configuration file so that it survives reboots and upgrades.
+
+The script runs when NetworkManager activates `mgmt-br` or `mgmt-bo`. It does not run when VM `veth` interfaces are added or removed, because NetworkManager does not manage them, and it does not need to. Once a bridge MAC address is set explicitly, the kernel marks it as user-assigned (`addr_assign_type` `3`) and no longer recalculates it from the ports. The script therefore pins the address whenever it differs from the bond MAC address or is not yet marked as set, including the case where the bridge already inherited the bond MAC address on its own.
 
 :::info important
 
@@ -393,7 +395,12 @@ Perform these steps on every node.
                 [ -f /sys/class/net/mgmt-br/address ] || exit 0
                 BOND_MAC=$(cat /sys/class/net/mgmt-bo/address)
                 BR_MAC=$(cat /sys/class/net/mgmt-br/address)
-                if [ -n "$BOND_MAC" ] && [ "$BOND_MAC" != "$BR_MAC" ]; then
+                # addr_assign_type 3 (NET_ADDR_SET) means the address was set
+                # explicitly, and the kernel stops recalculating it from the
+                # ports. A bridge that inherited the bond MAC on its own looks
+                # correct but still floats, so pin it in that case too.
+                BR_TYPE=$(cat /sys/class/net/mgmt-br/addr_assign_type)
+                if [ -n "$BOND_MAC" ] && { [ "$BOND_MAC" != "$BR_MAC" ] || [ "$BR_TYPE" != 3 ]; }; then
                     ip link set dev mgmt-br address "$BOND_MAC"
                 fi
     ```
