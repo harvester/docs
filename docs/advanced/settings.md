@@ -751,7 +751,7 @@ Changing this setting restarts all `longhorn-csi-plugin` pods, which temporarily
   - `clusterNetwork`: Cluster network to use (must be pre-configured).
   - `range`: IPv4 CIDR range for RWX network IPs.
   - `exclude`: (Optional) List of IP addresses or ranges to exclude from allocation.
-- `hostIPRange`: (Optional, v1.10.0 and later) IPv4 CIDR range for stable host IPs on the RWX network. Each non-witness node gets one IP from this range, so the range must contain at least one address per non-witness node. Must be set together with `vipRange`.
+- `hostIPRange`: (Optional, v1.10.0 and later) IPv4 CIDR range for stable host IPs on the RWX network. Each non-witness node receives one IP from this range; therefore, the range must contain at least one address per non-witness node. You must set this field together with `vipRange`.
 - `vipRange`: (Optional, v1.10.0 and later) IPv4 CIDR range for stable NFS virtual IPs. Each non-migratable RWX volume gets one VIP from this range. Must not overlap `hostIPRange` or `exclude`, and must be set together with `hostIPRange`.
 
 Setting `hostIPRange` and `vipRange` requires a VLAN ID from `1` to `4094`. While both fields are set, the only allowed change to this setting is removing them. For more information, see [Stable NFS Endpoints for RWX Volumes](./rwxnetwork.md#stable-nfs-endpoints-for-rwx-volumes).
