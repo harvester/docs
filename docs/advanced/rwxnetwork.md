@@ -367,7 +367,7 @@ Before you configure `hostIPRange` and `vipRange`, ensure that the following req
 - The network that carries RWX traffic (the storage network in share mode) uses a VLAN ID from `1` to `4094`. Untagged networks (VLAN ID `0`) are not supported.
 - The host interface name `<clusterNetwork>-br.<vlan>` does not exceed the Linux limit of 15 characters. Use a short cluster network name.
 - No other HostNetworkConfig configures the same cluster network and VLAN, and no HostNetworkConfig named `rwx-network` exists.
-- `hostIPRange` and `vipRange` are both set. Setting both enables stable NFS endpoints. If neither `hostIPRange` nor `vipRange` is set, the `rwx-network` setting behaves as in earlier releases. Setting only one of them is rejected.
+- `hostIPRange` and `vipRange` are both set. You must set both fields to enable stable NFS endpoints. If neither field is set, the `rwx-network` setting behaves as it did in earlier releases. The webhook rejects configurations that set only one of the fields. 
 
 ### Sizing the Ranges
 
