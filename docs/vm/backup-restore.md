@@ -55,7 +55,7 @@ The following table outlines the parameters that are common to all backup target
 | VirtualHostedStyle | boolean | Option to use virtual-hosted–style URLs, wherein the bucket name is part of the domain name in the URL (`bucket.example.com`)          |
 | ThirdPartyBackupEnabled | boolean | Option to enable [third-party backups](#restic-and-kopia-backups) (v1.10.0 and later) |
 | ThirdPartyRepositoryPassword | string | Password that Restic and Kopia use to encrypt backups. Required when Restic and Kopia backups are enabled |
-| KopiaGCEnabled | boolean | Option to run scheduled Kopia maintenance, which removes unused data from the Kopia repository |
+| KopiaGCEnabled | boolean | Schedule [Kopia garbage collection](#kopia-garbage-collection) to reclaim unused space in S3. Disabled by default. |
 
 ![backuptarget-s3.png](/img/backuptarget-s3.png)
 
@@ -210,19 +210,26 @@ Users can now restore a new VM on another cluster by leveraging the VM metadata 
 
 _Available as of v1.10.0_
 
-Harvester supports third-party backup and restore for virtual machines that use volumes provisioned by compatible CSI drivers, including the [**harvester-csi-driver-lvm**](../advanced/addons/lvm-local-storage.md) add-on. Restic and Kopia are the available backup engines.
+Use **Restic** or **Kopia** to back up a VM with third-party block storage, such as [LVM](../advanced/addons/lvm-local-storage.md), to S3 on demand. You can restore the backup to a new VM or replace the original VM.
 
-When you create a third-party backup, Harvester takes a CSI volume snapshot of each volume and runs a job to copy its data to the S3 backup target. Backups are encrypted using a repository password that you specify.
+Harvester takes a CSI snapshot of each volume and copies its data to the selected engine's encrypted repository in S3.
 
-### Requirements
+### Requirements and Limitations {#requirements}
 
-Third-party backup and restore has the following requirements:
+Every disk, including the boot disk, must use a persistent volume claim (PVC) in `Block` mode. A single `Filesystem` PVC prevents a third-party backup of the entire VM. You can still use a filesystem inside the guest operating system on a `Block` volume.
 
-- The backup target is an S3 server. NFS backup targets are not supported.
-- All volumes of the virtual machine use the `Block` volume mode.
-- No volume uses the Longhorn V1 Data Engine. If all volumes use Longhorn V1, use Longhorn V1 backups.
-- No volume uses the Longhorn V2 Data Engine. Virtual machines with any Longhorn V2 volumes support only [local VM snapshots](#vm-snapshot--restore), including virtual machines that also use volumes from other CSI drivers.
-- Each CSI driver supports volume snapshots and has a volume snapshot class (`volumeSnapshotClassName`) configured in [`csi-driver-config`](../advanced/settings.md#csi-driver-config). For LVM volumes, see [Creating Snapshots for an LVM Volume](../advanced/addons/lvm-local-storage.md#creating-snapshots-for-an-lvm-volume).
+| Feature | Supported | Unsupported |
+| --- | --- | --- |
+| VM disks | Disks attached as PVCs with `spec.volumeMode: Block` | `Filesystem` PVCs, shareable disks, and disks attached directly as KubeVirt `dataVolume` sources |
+| Storage | Third-party CSI drivers that can create snapshots and provision volumes from them | Any Longhorn V1 or V2 volume, including in a VM that also uses third-party storage |
+| Backup target | Amazon S3 or an S3-compatible service | NFS, a custom target certificate, or **Virtual Hosted-Style** set to **True** |
+| Backup creation | On demand using **Take Backup** | [Scheduled VM backups](#scheduling-virtual-machine-backups-and-snapshots) |
+
+For each CSI driver, configure **Volume Snapshot Class Name** (`volumeSnapshotClassName`) in [`csi-driver-config`](../advanced/settings.md#csi-driver-config).
+
+Third-party backups and restores are unavailable if the cluster has an [`additional-ca`](../advanced/settings.md#additional-ca) certificate or an HTTP or HTTPS proxy configured in [`http-proxy`](../advanced/settings.md#http-proxy). Setting only `noProxy` is allowed.
+
+For VMs that use only Longhorn V1 volumes, select **Native**. VMs with any Longhorn V2 volume can use only [local VM snapshots](#vm-snapshot--restore).
 
 ### Enabling on the Backup Target
 
@@ -242,9 +249,13 @@ Third-party backups are disabled by default. To enable them, perform the followi
 
 5. Specify the **Repository Password**. For more information, see [Repository Password](#repository-password).
 
-6. (Optional) Select **Enable Kopia Garbage Collection** to reclaim unused backup data. For more information, see [Garbage Collection](#kopia-garbage-collection).
+6. (Optional) Select **Enable Kopia Garbage Collection** to [reclaim unused space in S3](#kopia-garbage-collection) after you delete Kopia backups.
 
-7. Click **Save**.
+7. Click **Save** and wait for the **backup-target** setting to show `configured=True`.
+
+Harvester prepares both repositories in the S3 bucket, even if you plan to use only one engine. It opens existing repositories and creates a missing repository only if its prefix (`restic/` or `kopia/`) is empty.
+
+If either repository cannot be opened or initialized, the target remains unconfigured. This also blocks new **Native** backups. To resume Native backups while troubleshooting, [disable third-party backups](#disabling-on-the-backup-target).
 
 Harvester rejects changes to the **backup-target** setting in the following situations:
 
@@ -255,10 +266,10 @@ Harvester rejects changes to the **backup-target** setting in the following situ
 
 Harvester stores the repository password while third-party backups are enabled. The following rules apply:
 
-- Specify the password each time you save the **backup-target** setting while third-party backups are enabled.
+- Specify the same password for both repositories each time you save the **backup-target** setting, including when you rotate the S3 access keys.
 - You cannot change the password of an existing repository. Harvester rejects a password that differs from the stored password for that repository.
 - Disabling third-party backups deletes the stored password.
-- When you enable third-party backups again, Harvester does not verify the password against the repository. Specify the original password to access existing backups.
+- When you re-enable third-party backups or connect from another cluster, supply the original password. Harvester uses it to open the existing repositories. An incorrect password prevents configuration from completing.
 
 :::warning
 
@@ -304,19 +315,37 @@ The backup appears on the **Backup and Snapshots** > **Virtual Machine Backups**
 
 ![Third-Party Backups on the Virtual Machine Backups Screen](/img/v1.10/vm/vm-backups-type.png)
 
-You cannot create third-party backups using [virtual machine schedules](#scheduling-virtual-machine-backups-and-snapshots). Schedules support only snapshots and Longhorn V1 backups.
-
 ### Restoring a Backup
 
 Use the same restore workflow as for a Longhorn V1 backup. Harvester automatically uses the engine associated with the backup type. For more information, see [Restore a new VM using a backup](#restore-a-new-vm-using-a-backup) and [Replace an existing VM using a backup](#replace-an-existing-vm-using-a-backup).
 
-### Garbage Collection {#kopia-garbage-collection}
+### Reclaiming Space in S3 {#kopia-garbage-collection}
 
-Deleting a Restic backup removes its data from the repository. Deleting a Kopia backup leaves its data in the repository until maintenance removes it.
+Delete backups through Harvester while the original S3 target is connected. If you reset the target first, deleting the local backup record leaves the remote backup in S3.
 
-To reclaim unused Kopia data automatically, select **Enable Kopia Garbage Collection** in the **backup-target** setting. This option is available only while third-party backups are enabled. Harvester runs quick maintenance every hour and full maintenance once a day. These schedules cannot be changed.
+Backups in the same repository can share data. Only data that no remaining backup needs can be reclaimed. Deleting individual objects directly from the bucket can damage other backups.
 
-Unused Kopia data is deleted only after a safety period, so storage space in the bucket is reclaimed gradually.
+**Restic** removes the backup snapshot and [prunes unused data](https://restic.readthedocs.io/en/stable/060_forget.html) as part of deletion. Backups and restores can transfer data concurrently, but marking a backup complete and pruning the repository require an exclusive lock. Harvester retries while another operation holds the lock.
+
+**Kopia** uses Zstandard (`zstd`) compression by default. When you delete a backup, Kopia removes the snapshot and reclaims unused space later during full maintenance. **S3 usage can remain unchanged even after you delete the last Kopia backup.**
+
+To schedule maintenance, select **Enable Kopia Garbage Collection** in **Advanced** > **Settings** > **backup-target**. This option is off by default. While it is off, Harvester does not schedule maintenance and unused data can remain in the bucket indefinitely.
+
+| Maintenance | Schedule | Purpose |
+| --- | --- | --- |
+| Quick | Every hour | Compacts repository metadata. |
+| Full | Once a day | Identifies data that no snapshot references and reclaims space from eligible S3 objects. |
+
+Harvester manages both schedules. They do not create VM backups. Kopia skips data written less than 24 hours before full maintenance starts. Reclaiming space can take [several full maintenance cycles](https://kopia.io/docs/advanced/maintenance/#maintenance-safety). Allow for this delay when sizing the bucket.
+
+If usage stays high, use the following command to check when full maintenance last succeeded.
+
+```shell
+kubectl -n longhorn-system get cronjob kopia-maintenance-full \
+  -o jsonpath='{.status.lastSuccessfulTime}{"\n"}'
+```
+
+An empty timestamp means the current CronJob has no recorded successful run. A successful run can still skip data that is too recent to delete.
 
 ### Configuring Backup Jobs
 
@@ -566,7 +595,7 @@ virt-freezer --unfreeze --namespace <VM namespace> --name <VM name>
 
 _Available as of v1.4.0_
 
-Harvester supports the creation of virtual machine backups and snapshots on a scheduled basis, with the option to retain a specific number of backups and snapshots. You can suspend, resume, and update the schedule at runtime.
+You can schedule **Native** backups of VMs that use only Longhorn V1 volumes and local VM snapshots on supported storage. [Third-party backups](#restic-and-kopia-backups) are available only on demand. You can set the number of backups or snapshots to retain and suspend, resume, or update a schedule at runtime.
 
 ### Create the Virtual Machine Schedule
 
