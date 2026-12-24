@@ -14,7 +14,7 @@ The **Upgrade** button on the **Dashboard** screen becomes selectable whenever a
 
 ### Stable NFS Endpoints for RWX Volumes
 
-After upgrading, you can configure [Stable NFS Endpoints for RWX Volumes](./rwxnetwork.md#stable-nfs-endpoint) to provide Guest VMs a stable VIP to connect to NFS Endpoints.
+After upgrading, you can configure [Stable NFS Endpoints for RWX Volumes](../advanced/rwxnetwork#stable-nfs-endpoints-for-rwx-volumes) to provide Guest VMs a stable VIP to connect to NFS Endpoints.
 
 ### Upgrade repository StorageClass
 
