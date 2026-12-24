@@ -386,3 +386,54 @@ After the importer pod is OOM-killed, its `/data` PVC is not cleaned up automati
     The version you upgraded to already includes the memory-limit fix, so the override is no longer needed.
 
 Related issues: [#11143](https://github.com/harvester/harvester/issues/11143) and [#10056](https://github.com/harvester/harvester/issues/10056)
+
+---
+
+### 6. Guest Cluster Volumes Fail to Detach Because the CSI Driver Uses the Legacy Hotplug Mode
+
+After Harvester is upgraded to v1.8.x, volumes may fail to detach from the nodes of guest Kubernetes clusters. This issue occurs when Harvester CSI driver v0.2.8 starts while Harvester is still running v1.7.x, and then keeps running in the guest cluster throughout the upgrade.
+
+The CSI driver checks the Harvester version only once, at startup, to determine how to attach and detach volumes. A driver that starts against v1.7.x selects the legacy hotplug mode and continues to use it after the upgrade. However, Harvester v1.8.x uses declarative volume hotplug, and KubeVirt rejects the legacy `removevolume` requests that the driver sends to the VirtualMachineInstance (VMI).
+
+#### Symptoms
+
+- Volume detach operations fail, and the old `VolumeAttachment` objects in the guest cluster remain attached. This can prevent the volume from being attached to another worker VM, or block deletion of the PersistentVolume (PV).
+
+- The `harvester-csi-driver` DaemonSet logs in the guest cluster contain an error message similar to the following:
+
+  ```
+  VMI <namespace>/<vm-name> is owned by a VM
+  ```
+
+#### Workaround
+
+After the Harvester upgrade is completed, restart the Harvester CSI driver DaemonSet in each affected guest cluster.
+
+:::info important
+
+Run these commands against the **guest Kubernetes cluster**, not the Harvester cluster.
+
+You must restart the DaemonSet. Restarting only the CSI controller Deployment does not refresh the driver process, which runs in the DaemonSet pods.
+
+:::
+
+1. Restart the DaemonSet and wait for the rollout to finish.
+
+   ```bash
+   kubectl -n kube-system rollout restart daemonset/harvester-csi-driver
+   kubectl -n kube-system rollout status daemonset/harvester-csi-driver
+   ```
+
+1. Verify that the new driver pods use declarative hotplug.
+
+   ```bash
+   kubectl -n kube-system logs -l component=csi-driver -c harvester-csi-driver --tail=-1 --prefix | grep useDeclarativeHotplug
+   ```
+
+   The startup log of each pod must contain `useDeclarativeHotplug: true`. Example:
+
+   ```
+   Harvester server version: v1.8.2, useDeclarativeHotplug: true
+   ```
+
+Related issue: [#11814](https://github.com/harvester/harvester/issues/11814)
