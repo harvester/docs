@@ -354,7 +354,7 @@ Once the configuration is verified, RWX volumes can be used by workloads.
 
 _Available as of v1.10.0_
 
-Each non-migratable RWX volume is served over NFS by a Longhorn `share-manager` pod. When this pod is recreated (for example, after a node failure or volume reattachment), it can get a different IP address on the RWX network. As a result, NFS clients inside guest VMs that mount the volume using the pod's address lose access to the share.
+Each non-migratable RWX volume is served over NFS by a Longhorn `share-manager` pod. When this pod is recreated (for example, after a node failure or volume reattachment), it can get a different IP address on the RWX network. As a result, NFS clients inside guest VMs that mount the volume using the pod's address lose access to the `share-manager` pod.
 
 You can avoid this by setting two optional fields of the `rwx-network` setting:
 
@@ -370,10 +370,10 @@ Both fields work with share mode and dedicated mode. Harvester adds both ranges 
 Before you configure `hostIPRange` and `vipRange`, ensure that the following requirements are met:
 
 - The RWX network is configured in [share mode](#enable-share-storage-network-mode) or [dedicated mode](#enable-dedicated-network-mode).
-- The network that carries RWX traffic (the storage network in share mode) uses a VLAN ID from `1` to `4094`. Untagged networks (VLAN ID `0`) are not supported.
+- The network that carries RWX traffic (the storage network in share mode) uses a VLAN ID from `2` to `4094`. Untagged networks (VLAN ID `0`) and VLAN ID `1` are not supported.
 - The host interface name `<clusterNetwork>-br.<vlan>` does not exceed the Linux limit of 15 characters. Use a short cluster network name.
 - No other HostNetworkConfig configures the same cluster network and VLAN, and no HostNetworkConfig named `rwx-network` exists.
-- `hostIPRange` and `vipRange` are both set. You must set both fields to enable stable NFS endpoints. If neither field is set, the `rwx-network` setting behaves as it did in earlier releases. The webhook rejects configurations that set only one of the fields. 
+- You must set both `hostIPRange` and `vipRange` fields to enable stable NFS endpoints. If neither field is set, the `rwx-network` setting behaves as it did in earlier releases. The webhook rejects configurations that set only one of the fields.
 
 ### Sizing the Ranges
 
@@ -398,20 +398,6 @@ Each non-migratable RWX volume consumes one VIP for as long as the volume exists
 - After `hostIPRange` and `vipRange` are excluded, the remaining addresses must still cover the `longhorn-csi-plugin` pods (one per node) and the `share-manager` pods. The webhook rejects ranges that leave too few addresses, using the same formula as in the [prerequisites](#prerequisites). In share mode, the remaining storage network addresses must also cover the [storage network requirements](./storagenetwork.md#prerequisites).
 
 If `vipRange` is exhausted, new RWX volumes do not get a VIP, and Harvester records a `VIPRangeExhausted` Warning event on the Longhorn volume.
-
-### Validation Rules
-
-When you set `hostIPRange` and `vipRange`, the webhook checks that the ranges meet the following requirements:
-
-- Both fields are set together.
-- Both are IPv4 subnet CIDRs. A CIDR with host bits set (for example, `192.168.100.241/29`) is rejected.
-- Both are within the network `range`.
-- Neither includes the network address or the broadcast address of the network `range`.
-- They do not overlap each other or any `exclude` entry.
-- They do not contain addresses that Whereabouts has already allocated to pods. For more information, see [Addresses already in use](#addresses-already-in-use).
-- `hostIPRange` contains at least as many addresses as there are non-witness nodes.
-- The network uses a VLAN ID from `1` to `4094`, and the host interface name `<clusterNetwork>-br.<vlan>` does not exceed 15 characters.
-- No user-managed HostNetworkConfig configures the same cluster network and VLAN, and no HostNetworkConfig named `rwx-network` exists that is not managed by Harvester.
 
 ### Enable Stable NFS Endpoints
 
@@ -472,7 +458,7 @@ After setting `hostIPRange` and `vipRange`, verify that the configuration is cor
     kubectl get hostnetworkconfigs rwx-network -o yaml
     ```
 
-    The `spec.hostIPs` field lists the address of each node.
+    The `spec.HostIPs` field lists the address of each node.
 
 3. Verify that the host interface on each node has its address using the following command:
 
@@ -489,13 +475,13 @@ After setting `hostIPRange` and `vipRange`, verify that the configuration is cor
     kubectl -n longhorn-system get svc -l harvesterhci.io/rwx-vol-service="$VOL" -o yaml
     ```
 
-5. Mount the volume through its VIP from a guest VM on the RWX network using the following command:
+5. verify the volume is mounted through its `VIP` from a guest VM on the RWX network using the following command:
 
     ```bash
-    mount -t nfs4 -o vers=4.1 <VIP>:/<VOL> /mnt
+   grep '<VIP>:/<VOL>' /proc/mounts
     ```
 
-    `<VOL>` is the Longhorn volume name from the previous step.
+  `<VOL>` is the Longhorn volume name from the previous step.
 
 ### Node Addition and Removal
 
@@ -545,7 +531,7 @@ To change the ranges, the RWX network configuration, or (in share mode) the stor
 
 :::caution
 
-Between removing and setting the ranges again, guest NFS mounts that use a VIP lose connectivity. After you set the ranges again, a volume might receive a different VIP. If this occurs, guests must unmount and remount the volume using the new VIP. Plan a maintenance window and verify the VIP of each volume before remounting.
+Between removing and setting the ranges again, guest NFS mounts that use a VIP lose connectivity. After you set the ranges again, a volume might receive a different VIP. Plan a maintenance window for this change.
 
 :::
 
@@ -610,7 +596,7 @@ One or more nodes did not get an address because `hostIPRange` is full. The mess
 
 - The managed HostNetworkConfig is only created or deleted, never rebuilt in place, because kube-vip does not recover VIPs after the host interface is removed. Changing the ranges or the underlying network requires the [remove-and-reapply procedure](#change-the-ranges).
 - `hostIPRange` and `vipRange` support IPv4 only.
-- A VLAN ID from `1` to `4094` is required. An untagged storage network or RWX network cannot use these fields.
+- A VLAN ID from `2` to `4094` is required. An untagged or VLAN ID `1` storage network or RWX network cannot use these fields.
 
 ## Best Practices
 

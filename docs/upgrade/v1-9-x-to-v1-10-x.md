@@ -12,6 +12,10 @@ title: "Upgrade from v1.9.x to v1.10.x"
 
 The **Upgrade** button on the **Dashboard** screen becomes selectable whenever a new Harvester version that you can upgrade to becomes available. For more information, see [Start an upgrade](./automatic.md#start-an-upgrade).
 
+### Stable NFS Endpoints for RWX Volumes
+
+After upgrading, you can configure [Stable NFS Endpoints for RWX Volumes](./rwxnetwork.md#stable-nfs-endpoint) to provide Guest VMs a stable VIP to connect to NFS Endpoints.
+
 ### Upgrade repository StorageClass
 
 Starting with v1.10.0, new upgrade repositories use the StorageClass selected for the Upgrade or, when no class is selected, the Kubernetes default StorageClass. On clusters with a non-Longhorn default StorageClass, this fallback uses that class instead of Longhorn.
