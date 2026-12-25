@@ -367,7 +367,7 @@ This issue affects clusters that use a Layer 2 load balancer (such as MetalLB in
 
 To address the issue, re-establish MAC address pinning under NetworkManager. The following steps install a NetworkManager dispatcher script that sets the `mgmt-br` MAC address explicitly to the bond MAC address, and persist it with an `/oem` configuration file so that it survives reboots and upgrades.
 
-The script runs when NetworkManager activates `mgmt-br` or `mgmt-bo`. It does not run when VM `veth` interfaces are added or removed, because NetworkManager does not manage them, and it does not need to. Once a bridge MAC address is set explicitly, the kernel marks it as user-assigned (`addr_assign_type` `3`) and no longer recalculates it from the ports. The script therefore pins the address whenever it differs from the bond MAC address or is not yet marked as set, including the case where the bridge already inherited the bond MAC address on its own.
+The script sets the bridge MAC address every time NetworkManager brings up `mgmt-br` or `mgmt-bo`. It has to run for `mgmt-bo` as well: during boot the bond can come up after the bridge, and it only takes its uplink NIC's MAC address at that point, so a pin made when the bridge came up would keep a stale bond MAC address. The script does not run when VM `veth` interfaces are added or removed, because NetworkManager does not manage them, and it does not need to. Once a bridge MAC address is set explicitly, the kernel marks it as user-assigned (`addr_assign_type` `3`) and no longer recalculates it from the ports. Setting the address is idempotent, so the script sets it without checking the current value first.
 
 :::info important
 
@@ -391,17 +391,17 @@ Perform these steps on every node.
                 #!/bin/sh
                 # Pin mgmt-br's MAC address to the mgmt-bo bond MAC address
                 # so the bridge MAC does not float to a VM veth.
-                [ -f /sys/class/net/mgmt-bo/address ] || exit 0
+                # Run for mgmt-bo too: the bond can come up after the bridge
+                # and only then take its uplink NIC's MAC address.
+                case "$1" in mgmt-br|mgmt-bo) ;; *) exit 0 ;; esac
+                [ "$2" = "up" ] || exit 0
                 [ -f /sys/class/net/mgmt-br/address ] || exit 0
-                BOND_MAC=$(cat /sys/class/net/mgmt-bo/address)
-                BR_MAC=$(cat /sys/class/net/mgmt-br/address)
-                # addr_assign_type 3 (NET_ADDR_SET) means the address was set
-                # explicitly, and the kernel stops recalculating it from the
-                # ports. A bridge that inherited the bond MAC on its own looks
-                # correct but still floats, so pin it in that case too.
-                BR_TYPE=$(cat /sys/class/net/mgmt-br/addr_assign_type)
-                if [ -n "$BOND_MAC" ] && { [ "$BOND_MAC" != "$BR_MAC" ] || [ "$BR_TYPE" != 3 ]; }; then
+                if [ -f /sys/class/net/mgmt-bo/address ]; then
+                    BOND_MAC=$(cat /sys/class/net/mgmt-bo/address)
+                    echo "pinning mgmt-br to mgmt-bo MAC address $BOND_MAC"
                     ip link set dev mgmt-br address "$BOND_MAC"
+                else
+                    echo "mgmt-bo address not found, can't pin mgmt-br MAC address"
                 fi
     ```
 
