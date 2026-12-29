@@ -80,3 +80,58 @@ To have Harvester shut down these virtual machines instead, set the `shutdownVMO
 ### Static Hugepage Allocation
 
 Starting with v1.10.0, Harvester now provides the ability for users to allocate 2MiB static hugepages on a per-node basis. If you are currently configuring 2MiB hugepage allocations via sysctl or CloudInit CRs, these customizations should be removed, and the allocation should instead be set using Harvester's Host configuration. For more information see [Allocating and Deallocating Static Hugepages](../host/host.md#allocating-and-deallocating-static-hugepages).
+
+---
+
+## Known Issues
+
+### 1. Live Migration to a Node Keeps Failing After an Aborted Migration
+
+After a live migration is aborted, `virt-handler` on the target node may keep a stale record that points to the removed target pod. Every later live migration of the same virtual machine to that node fails before any data is transferred. During an upgrade, the migration is retried indefinitely and the node remains in the `Pre-draining` state.
+
+This issue occurs rarely.
+
+#### Symptoms
+
+- The live migrations of the virtual machine fail with the reason `Target pod is down`:
+
+  ```
+  $ kubectl get vmi <VM name> -n <namespace> -o jsonpath='{.status.migrationState.targetNode}{"\n"}{.status.migrationState.failureReason}{"\n"}'
+  <target node>
+  Target pod is down
+  ```
+
+- The `virt-handler` pod on the target node repeatedly logs the following error:
+
+  ```
+  unable to create virt-launcher client connection: can not add ghost record when entry already exists with differing socket file location
+  ```
+
+#### Workaround
+
+1. Get the UID of the virtual machine instance.
+
+   ```
+   kubectl get vmi <VM name> -n <namespace> -o jsonpath='{.metadata.uid}'
+   ```
+
+2. Log in to the target node and remove the stale record as the root user. Remove only this file. The other files in the directory belong to virtual machines that are running on the node.
+
+   ```
+   rm /var/run/kubevirt-private/ghost-records/<VMI UID>
+   ```
+
+3. Delete the `virt-handler` pod on the target node. Virtual machines running on the node are not interrupted.
+
+   ```
+   kubectl get pods -n harvester-system -l kubevirt.io=virt-handler --field-selector spec.nodeName=<target node>
+   kubectl delete pod <virt-handler pod name> -n harvester-system
+   ```
+
+The next live migration attempt to that node can then transfer data.
+
+Alternatively, stop the virtual machine. For more information, see [Unblocking a Waiting Upgrade](./automatic.md#unblocking-a-waiting-upgrade).
+
+#### References
+
+- [GitHub Issue #12763](https://github.com/harvester/harvester/issues/12763)
