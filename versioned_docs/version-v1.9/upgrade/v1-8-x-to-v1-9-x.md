@@ -203,3 +203,31 @@ Apply this workaround only if all conditions described in the previous section a
 1. Verify that the upgrade resumes once the upgrade controller reconciles the node state.
 
 Related issue: [#11543](https://github.com/harvester/harvester/issues/11543)
+
+### 4. Live Migration Fails for Virtual Machines With the VMDP Container Disk
+
+Virtual machines created from the built-in Windows templates have a `virtio-container-disk` volume that uses the `registry.suse.com/suse/vmdp/vmdp` image. If the image on the node was loaded from the Harvester ISO instead of being pulled from the registry, live migration of the running virtual machine fails. During an upgrade, the node remains in the `Pre-draining` state.
+
+Images loaded from the ISO have no registry digest. KubeVirt builds the image reference of the migration target pod from the image ID that the source pod reports, and that reference cannot be pulled.
+
+#### Symptoms
+
+The migration target `virt-launcher` pod remains in the `Init` state with `ImagePullBackOff`, and its events contain a message similar to the following:
+
+```
+Back-off pulling image "registry.suse.com/suse/vmdp/vmdp@sha256:33f67db8...": ErrImagePull: ... unexpected media type application/octet-stream for sha256:33f67db8...: not found
+```
+
+#### Workaround
+
+Before starting the upgrade, shut down the affected virtual machines. After the upgrade completes, manually start them.
+
+Alternatively, remove the `virtio-container-disk` CD-ROM volume from each affected virtual machine before starting the upgrade. If the virtual machine is running, the volume stays attached until the virtual machine is restarted, so you must also restart it before starting the upgrade.
+
+To have Harvester shut down these virtual machines automatically when their live migration fails, set `shutdownVMOnMigrationFailure` to `true` before starting the upgrade. For more information, see [Failed Live Migrations Block Upgrades by Default](#failed-live-migrations-block-upgrades-by-default).
+
+If the upgrade is already waiting, stop the virtual machine. For more information, see [Unblocking a Waiting Upgrade](./automatic.md#unblocking-a-waiting-upgrade).
+
+#### References
+
+- [GitHub Issue #12760](https://github.com/harvester/harvester/issues/12760)
