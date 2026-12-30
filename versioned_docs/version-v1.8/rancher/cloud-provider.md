@@ -145,24 +145,57 @@ Starting with Rancher v2.9.0, you can configure a specific folder for cloud conf
 
     You must replace `<cluster-name>` with the name of your cluster.
 
-    ```
-    apiVersion: helm.cattle.io/v1
-    kind: HelmChart
-    metadata:
-      name: harvester-cloud-provider
-      namespace: kube-system
-    spec:
-      targetNamespace: kube-system
-      bootstrap: true
-      repo: https://raw.githubusercontent.com/rancher/charts/dev-v2.9
-      chart: harvester-cloud-provider
-      version:  104.0.2+up0.2.6
-      helmVersion: v3
-      valuesContent: |-
-        global:
-          cattle:
-            clusterName: <cluster-name>
-    ```
+    :::note Deprecation of `harvester-cloud-provider` in `rancher/charts`
+
+    Publishing the `harvester-cloud-provider` Helm chart to the `rancher/charts` repository (Rancher Apps & Marketplace) is deprecated. The latest release available in `rancher/charts` is `109.0.5+up0.2.17` (in `dev-v2.14`). Starting with chart `v0.2.18`, new releases are published exclusively to the official Harvester Helm repository (`https://charts.harvesterhci.io/`) and bundled with RKE2 system charts (`rancher/rke2-charts`).
+
+    :::
+
+    Choose one of the following chart repository sources:
+
+    - **Official Harvester Charts (Recommended)**:
+
+        ```yaml
+        apiVersion: helm.cattle.io/v1
+        kind: HelmChart
+        metadata:
+          name: harvester-cloud-provider
+          namespace: kube-system
+        spec:
+          targetNamespace: kube-system
+          bootstrap: true
+          repo: https://charts.harvesterhci.io/
+          chart: harvester-cloud-provider
+          version: 0.2.18
+          helmVersion: v3
+          valuesContent: |-
+            cloudConfigPath: "/etc/kubernetes/cloud-config"
+            global:
+              cattle:
+                clusterName: <cluster-name>
+        ```
+
+    - **Legacy Rancher Charts**:
+
+        ```yaml
+        apiVersion: helm.cattle.io/v1
+        kind: HelmChart
+        metadata:
+          name: harvester-cloud-provider
+          namespace: kube-system
+        spec:
+          targetNamespace: kube-system
+          bootstrap: true
+          repo: https://raw.githubusercontent.com/rancher/charts/dev-v2.14 # Deprecated: provides up to 109.0.5+up0.2.17
+          chart: harvester-cloud-provider
+          version: 109.0.5+up0.2.17
+          helmVersion: v3
+          valuesContent: |-
+            cloudConfigPath: "/etc/kubernetes/cloud-config"
+            global:
+              cattle:
+                clusterName: <cluster-name>
+        ```
 
     ![](/img/v1.2/rancher/external-cloud-provider-addon.png)
 
@@ -352,12 +385,61 @@ With these settings in place a K3s cluster should provision successfully while u
 
 ## Upgrade Cloud Provider
 
-### Upgrade RKE2
-The cloud provider can be upgraded by upgrading the RKE2 version. You can upgrade the RKE2 cluster via the Rancher UI as follows:
+:::warning Deprecated: Upgrading via Rancher Apps
+
+Directly upgrading or modifying `harvester-cloud-provider` through the Rancher UI (**Apps > Installed Apps**) is deprecated. Because RKE2 bundles the cloud provider as a bootstrap chart, managing it through Rancher Apps causes configuration drift with RKE2's Helm controller, which can revert image versions unexpectedly during reconciliation.
+
+:::
+
+### Upgrade via Cluster Upgrade (Recommended)
+
+The recommended upgrade path for `harvester-cloud-provider` is upgrading the guest cluster's Kubernetes (RKE2) version, which automatically rolls out the bundled, tested cloud provider release. You can upgrade the RKE2 cluster via the Rancher UI as follows:
 1. Click **☰ > Cluster Management**.
 2. Find the guest cluster that you want to upgrade and select ⋮ **> Edit Config**.
 3. Select **Kubernetes Version**.
 4. Click **Save**.
+
+### Out-of-Band Image Upgrades
+
+If you must upgrade the cloud provider image out-of-band without upgrading the entire cluster:
+
+- **For Rancher-Managed Clusters**:
+
+  Configure or merge the image override in your cluster's configuration under `spec.rkeConfig.chartValues.harvester-cloud-provider` (via **☰ > Cluster Management > Edit Config > Edit as YAML**). This ensures Rancher's cluster planner preserves existing chart values:
+
+  ```yaml
+  spec:
+    rkeConfig:
+      chartValues:
+        harvester-cloud-provider:
+          image:
+            repository: rancher/harvester-cloud-provider
+            tag: <target-image-tag>
+  ```
+
+- **For Standalone RKE2 Clusters**:
+
+  Define or update the `HelmChartConfig` resource in the `kube-system` namespace. Ensure you preserve any existing settings in `spec.valuesContent` when applying overrides:
+
+  ```yaml
+  apiVersion: helm.cattle.io/v1
+  kind: HelmChartConfig
+  metadata:
+    name: harvester-cloud-provider
+    namespace: kube-system
+  spec:
+    valuesContent: |-
+      image:
+        repository: rancher/harvester-cloud-provider
+        tag: <target-image-tag>
+  ```
+
+:::note
+
+- This image override workflow applies to non-Prime (community) RKE2 clusters. For RKE2 Prime clusters, upgrading the Kubernetes/RKE2 version remains the recommended way to upgrade bundled system components.
+- After subsequently upgrading your cluster to a Kubernetes/RKE2 release that bundles the desired cloud provider version, remove the custom image override so the deployment returns to using RKE2's bundled defaults.
+
+:::
 
 ### Upgrade K3s
 K3s upgrade cloud provider via the Rancher UI, as follows:
