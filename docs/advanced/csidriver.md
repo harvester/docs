@@ -28,7 +28,7 @@ These validated CSI drivers have the following capabilities:
 | NFS | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10006; | &#10004; |
 | Rook (RBD) | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10004; | &#10006; | &#10004; |
 
-Starting with v1.10.0, Harvester supports third-party backup and restore for virtual machines that use volumes provisioned by compatible third-party CSI drivers. For requirements and configuration, see [Third-Party Backup and Restore](../vm/backup-restore.md#restic-and-kopia-backups).
+The **Longhorn V1 VM Backup** column covers only **Native** backups. Starting with v1.10.0, you can also [back up VMs with third-party storage](../vm/backup-restore.md#restic-and-kopia-backups) to S3 on demand. All disks must use persistent volume claims (PVCs) in `Block` mode. Harvester does not support `Filesystem` PVCs or scheduled backups for this workflow.
 
 :::note
 
@@ -88,7 +88,7 @@ Before you can make use of Harvester's **Backup & Snapshot** features, you need 
 
 Longhorn V1 backups support only volumes that use the Longhorn V1 Data Engine. If you are using other storage providers, you can skip the **Backup VolumeSnapshot Class Name** configuration.
 
-Starting with v1.10.0, Harvester supports third-party backup and restore for virtual machines that use volumes provisioned by compatible third-party CSI drivers. Backups require the **Volume Snapshot Class Name** configuration for each CSI driver. For requirements and configuration, see [Third-Party Backup and Restore](../vm/backup-restore.md#restic-and-kopia-backups).
+Local snapshots and third-party backups both use **Volume Snapshot Class Name** for each CSI driver.
 
 For more information, see [VM Backup Compatibility](https://docs.harvesterhci.io/v1.4/advanced/csidriver#vm-backup-compatibility).
 
@@ -105,7 +105,7 @@ For more information, see [Containerized Data Importer (CDI) Settings](./storage
 1. Login to the Harvester UI, then navigate to **Advanced** > **Settings**.
 1. Find and select **csi-driver-config**, and then select **⋮** > **Edit Setting** to access the configuration options.
 1. Set the **Provisioner** to the third-party CSI driver in the settings.
-1. Next, Configure the **Volume Snapshot Class Name**. This setting points to the name of the `VolumeSnapshotClass` used for creating volume snapshots or VM snapshots.
+1. Set **Volume Snapshot Class Name** to the name of the driver's `VolumeSnapshotClass`.
 
 ![csi-driver-config-external](/img/v1.5/advanced/csi-driver-config-external.png)
 

@@ -551,7 +551,7 @@ For more information, see [auto-rotate-rke2-certs](advanced/settings.md/#auto-ro
 
 ## VM Backup Compatibility
 
-In Harvester v1.4.2 and later versions, you may encounter certain limitations when creating and restoring [backups that involve external storage](https://docs.harvesterhci.io/v1.4/advanced/csidriver#vm-backup-compatibility)
+Starting with v1.4.2, [native VM backups require Longhorn V1 volumes](https://docs.harvesterhci.io/v1.4/advanced/csidriver#vm-backup-compatibility). After upgrading to v1.10.0, you can enable [third-party backup and restore](../vm/backup-restore.md#restic-and-kopia-backups) for VMs that use compatible block storage. The feature is disabled by default.
 
 ## Longhorn Manager Crashes Due to Backing Image Eviction
 
